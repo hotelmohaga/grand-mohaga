@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRAND MOHAGA HOTEL — Sistem Manajemen Hotel & Keuangan Eksekutif</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel, Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Supabase JavaScript Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Konfigurasi Tailwind Custom Colors & Fonts -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        display: ['"Cinzel"', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#070B14',
+                        navy: {
+                            950: '#090F1E',
+                            900: '#0F172A',
+                            800: '#16223D',
+                            700: '#1E2F54',
+                        },
+                        gold: {
+                            300: '#F3E5AB',
+                            400: '#E5C158',
+                            500: '#D4AF37',
+                            600: '#B59024',
+                            700: '#8C6D16',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 25px -5px rgba(212, 175, 55, 0.28)',
+                        'luxury': '0 20px 45px -15px rgba(0, 0, 0, 0.75)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Scrollbar Mewah */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070B14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E2F54;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        /* Glassmorphism & Tekstur Luxury */
+        .luxury-glass {
+            background: linear-gradient(145deg, rgba(22, 34, 61, 0.72) 0%, rgba(11, 17, 32, 0.88) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+        }
+
+        .luxury-card-hover {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .luxury-card-hover:hover {
+            border-color: rgba(212, 175, 55, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -10px rgba(212, 175, 55, 0.16);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA821C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #E5C158 0%, #D4AF37 50%, #B59024 100%);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gaya Khusus Mode Cetak (Faktur Tamu & Laporan Keuangan) */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print, #toast-container, #login-screen, #sidebar, #topbar {
+                display: none !important;
+            }
+            /* Mode Cetak Faktur Resmi Tamu */
+            body.printing-invoice #app-shell,
+            body.printing-invoice #fnb-modal,
+            body.printing-invoice #checkout-modal,
+            body.printing-invoice #edit-staff-modal {
+                display: none !important;
+            }
+            body.printing-invoice #invoice-modal {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            body.printing-invoice #invoice-printable-area {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            /* Mode Cetak Laporan Keuangan Manager */
+            body:not(.printing-invoice) .luxury-glass {
+                background: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                color: #0f172a !important;
+            }
+            body:not(.printing-invoice) .text-white,
+            body:not(.printing-invoice) .text-slate-200,
+            body:not(.printing-invoice) .text-slate-300 {
+                color: #0f172a !important;
+            }
+            body:not(.printing-invoice) .print-header {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-gold-500 selection:text-obsidian min-h-screen overflow-x-hidden">
+
+    <!-- Container Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== 1. LAYAR LOGIN MEWAH ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+        <!-- Dekorasi Cahaya Ambient -->
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-navy-700/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="luxury-glass w-full max-w-md rounded-3xl p-7 sm:p-9 shadow-luxury relative z-10 fade-in">
+           <!-- Logo & Nama Hotel -->
+<div class="text-center mb-7">
+    <img src="MOHAGA.png" alt="Logo Grand Mohaga" class="w-24 h-24 mx-auto mb-4 object-contain shadow-gold-glow rounded-2xl">
+    <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wider gold-gradient-text leading-snug">
+        GRAND MOHAGA HOTEL
+    </h1>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-slate-400 mt-1.5">
+                    Front Office, Suite Operations & Executive Finance
+                </p>
+            </div>
+
+            <!-- Form Login -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gold-500/80">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input type="email" id="username" required autocomplete="username"
+                            placeholder="nama@grandmohaga.com"
+                            class="w-full pl-11 pr-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-gold-500/50 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gold-500/80">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="password" required
+                            placeholder="Masukkan kata sandi"
+                            class="w-full pl-11 pr-12 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-gold-500/50 transition">
+                        <button type="button" id="toggle-password" title="Lihat/Sembunyikan Kata Sandi"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-gold-400 transition focus:outline-none">
+                            <i class="fa-solid fa-eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3.5 px-6 rounded-xl gold-gradient-bg text-obsidian font-bold text-sm uppercase tracking-wider shadow-gold-glow hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2 mt-2">
+                    <span>Otorisasi Masuk Sistem</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+
+            <div class="mt-7 pt-5 border-t border-slate-800/80 text-center">
+                <p class="text-[11px] text-slate-400">Login dikelola oleh Supabase Authentication. Setiap pegawai harus memiliki akun yang dibuat oleh Manager.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. APLIKASI UTAMA (SETELAH LOGIN) ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Backdrop Sidebar Mobile -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+        <!-- SIDEBAR NAVIGASI MEWAH -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-navy-950 border-r border-gold-500/15 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto shrink-0">
+            <div>
+                <!-- Brand Header -->
+<div class="h-20 px-5 flex items-center justify-between border-b border-gold-500/15">
+    <div class="flex items-center gap-3 min-w-0">
+        <img src="MOHAGA.png" alt="Logo" class="w-10 h-10 object-contain rounded-xl shrink-0">
+        <div class="min-w-0">
+            <h2 class="font-display font-bold text-xs tracking-wider gold-gradient-text leading-tight truncate">GRAND MOHAGA</h2>
+                            <span class="text-[9px] uppercase tracking-[0.18em] text-slate-400 block truncate">Hotel</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-2">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Profil Petugas / Manager Aktif -->
+                <div class="px-4 py-4">
+                    <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-gold-500/20 flex items-center gap-3">
+                        <div id="role-avatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-obsidian gold-gradient-bg shrink-0">
+                            R
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="active-user-name" class="text-sm font-semibold text-white truncate">Petugas</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span id="role-dot" class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+                                <span id="active-user-role-badge" class="text-[10px] font-bold uppercase tracking-wider text-gold-400 truncate">RECEPSIONIST</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Navigasi -->
+                <nav class="px-4 space-y-1 mt-1">
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-2">Operasional Front Office</p>
+
+                    <button onclick="navigateTo('dashboard')" data-nav="dashboard"
+                        class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-gold-300 transition">
+                        <i class="fa-solid fa-table-columns w-5 text-center text-gold-400"></i>
+                        <span>Dashboard Utama</span>
+                    </button>
+
+                    <button onclick="navigateTo('checkin')" data-nav="checkin"
+                        class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-gold-300 transition">
+                        <i class="fa-solid fa-bell-concierge w-5 text-center text-gold-400"></i>
+                        <span>Check-In / Deposit</span>
+                    </button>
+
+                    <button onclick="navigateTo('rooms')" data-nav="rooms"
+                        class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-gold-300 transition">
+                        <i class="fa-solid fa-bed w-5 text-center text-gold-400"></i>
+                        <span>41 Kamar & Aula Lt. 6</span>
+                    </button>
+
+                    <button onclick="navigateTo('guests')" data-nav="guests"
+                        class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-gold-300 transition">
+                        <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-gold-400"></i>
+                        <span>Tamu, F&B & Faktur</span>
+                    </button>
+
+                    <button onclick="navigateTo('cashier')" data-nav="cashier"
+                        class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-gold-300 transition">
+                        <i class="fa-solid fa-cash-register w-5 text-center text-gold-400"></i>
+                        <span>Kas Harian & Pengeluaran</span>
+                    </button>
+
+                    <!-- MENU EKSKLUSIF MANAGER (Disembunyikan & Diblokir bagi Recepsionist) -->
+                    <div id="manager-menu-section" class="hidden pt-4 mt-3 border-t border-gold-500/15 space-y-1">
+                        <p class="px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400/90 mb-2 flex items-center justify-between">
+                            <span>Otoritas Manager</span>
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </p>
+                        <button onclick="navigateTo('reports')" data-nav="reports"
+                            class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-emerald-300 transition">
+                            <i class="fa-solid fa-chart-line w-5 text-center text-emerald-400"></i>
+                            <span>Laporan Keuangan</span>
+                        </button>
+                        <button onclick="navigateTo('settings')" data-nav="settings"
+                            class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-emerald-300 transition">
+                            <i class="fa-solid fa-sliders w-5 text-center text-emerald-400"></i>
+                            <span>Tarif & Akun Shift</span>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Footer Sidebar -->
+            <div class="p-4 border-t border-gold-500/15 space-y-3">
+                <div class="px-3 py-2.5 rounded-xl bg-navy-900/70 border border-slate-800 text-[11px] text-slate-400 space-y-1">
+                    <div class="flex justify-between">
+                        <span>Check-In Standar:</span>
+                        <span class="text-gold-400 font-semibold">14:00 WIB</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Batas Check-Out:</span>
+                        <span class="text-gold-400 font-semibold">12:00 WIB</span>
+                    </div>
+                </div>
+                <button onclick="logout()"
+                    class="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-sm font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Ganti Shift / Keluar</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <div id="main-content-wrapper" class="flex-1 flex flex-col min-w-0">
+
+            <!-- TOPBAR -->
+            <header id="topbar" class="h-20 px-5 sm:px-8 bg-navy-950/85 backdrop-blur-md border-b border-gold-500/15 flex items-center justify-between sticky top-0 z-20">
+                <div class="flex items-center gap-4 min-w-0">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl bg-navy-900 border border-slate-800 text-gold-400 hover:bg-navy-800">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="page-title" class="font-serif text-lg sm:text-2xl font-bold text-white tracking-wide truncate">Dashboard Operasional</h1>
+                        <p id="page-subtitle" class="text-xs text-slate-400 hidden sm:block truncate">GRAND MOHAGA HOTEL — Ringkasan Hunian & Kas Harian</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+                    <div class="hidden md:flex flex-col items-end">
+                        <span id="live-clock" class="text-sm font-bold text-gold-400 tracking-wider">14:00:00 WIB</span>
+                        <span id="live-date" class="text-[11px] text-slate-400">Selasa, 15 Desember 2026</span>
+                    </div>
+
+                    <div class="px-3.5 py-2 rounded-xl bg-navy-900 border border-gold-500/25 flex items-center gap-2">
+                        <i class="fa-solid fa-id-badge text-gold-400 text-xs"></i>
+                        <span id="topbar-staff-label" class="text-xs font-semibold text-slate-200 max-w-[140px] truncate">Petugas</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- AREA HALAMAN DINAMIS -->
+            <main class="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto space-y-8">
+
+                <!-- ==================== VIEW 1: DASHBOARD UTAMA ==================== -->
+                <section id="view-dashboard" class="view-section space-y-6 fade-in">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                        <div class="luxury-glass luxury-card-hover rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Okupansi Kamar & Aula</span>
+                                <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                                    <i class="fa-solid fa-building-user"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="stat-occupied" class="text-3xl font-bold text-white">0</h3>
+                                <span class="text-sm text-slate-400">/ 41 Kamar + 1 Aula</span>
+                            </div>
+                            <p id="stat-occupancy-rate" class="text-xs text-gold-400 mt-2 font-medium">0% Tingkat Hunian</p>
+                        </div>
+
+                        <div class="luxury-glass luxury-card-hover rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Siap Huni (Available)</span>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                    <i class="fa-solid fa-door-open"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-available" class="text-3xl font-bold text-emerald-400">0</h3>
+                            <p id="stat-cleaning-note" class="text-xs text-slate-400 mt-2">0 Unit dalam pembersihan</p>
+                        </div>
+
+                        <div class="luxury-glass luxury-card-hover rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pemasukan Hari Ini</span>
+                                <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-today-income" class="text-2xl font-bold text-white">Rp 0</h3>
+                            <p class="text-xs text-sky-400 mt-2">Deposit, Pelunasan Kamar & F&B</p>
+                        </div>
+
+                        <div class="luxury-glass luxury-card-hover rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Piutang / Sisa Tagihan Tamu</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                </div>
+                            </div>
+                            <h3 id="stat-pending-balance" class="text-2xl font-bold text-amber-400">Rp 0</h3>
+                            <p class="text-xs text-slate-400 mt-2">Sisa Deposit & F&B Belum Lunas</p>
+                        </div>
+                    </div>
+
+                    <!-- Banner Tarif Resmi Hotel -->
+                    <div class="luxury-glass rounded-2xl p-6 border border-gold-500/25">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-800">
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-gold-400">Daftar Tarif Resmi & Ketentuan Waktu Menginap</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    Standar Check-In Harian: <strong class="text-white">14:00 WIB</strong> • Batas Check-Out Harian: <strong class="text-white">12:00 WIB</strong> • Denda Keterlambatan (Overtime): <strong id="banner-overtime-rate" class="text-rose-400">Rp 50.000 / jam</strong>
+                                </p>
+                            </div>
+                            <button onclick="navigateTo('checkin')" class="px-5 py-2.5 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition shrink-0">
+                                <i class="fa-solid fa-plus mr-1.5"></i> Registrasi Check-In / Deposit
+                            </button>
+                        </div>
+                        <div id="dashboard-rate-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <!-- Dirender dinamis -->
+                        </div>
+                    </div>
+
+                    <!-- Tabel Tamu Aktif Saat Ini -->
+                    <div class="luxury-glass rounded-2xl p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-white">Tamu Sedang Menginap / Penggunaan Aula</h3>
+                                <p class="text-xs text-slate-400">Tambah pesanan makanan/minuman (+ F&B), cetak faktur, atau proses pelunasan Check-Out</p>
+                            </div>
+                            <button onclick="navigateTo('guests')" class="text-xs font-semibold text-gold-400 hover:underline self-start sm:self-auto">Lihat Semua Buku Tamu →</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3 px-4">Unit / Kamar</th>
+                                        <th class="py-3 px-4">Nama Tamu</th>
+                                        <th class="py-3 px-4">Paket & Batas Out</th>
+                                        <th class="py-3 px-4">Total Tagihan (Kamar + F&B)</th>
+                                        <th class="py-3 px-4">Status Pembayaran</th>
+                                        <th class="py-3 px-4 text-right">Aksi Cepat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-active-guests" class="divide-y divide-slate-800/70 text-sm">
+                                    <!-- Dirender dinamis -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 2: CHECK-IN & DEPOSIT ==================== -->
+                <section id="view-checkin" class="view-section hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Check-In Baru (Mendukung Bayar Lunas & Deposit) -->
+                        <div class="lg:col-span-7 luxury-glass rounded-2xl p-6 sm:p-7">
+                            <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-800">
+                                <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                                    <i class="fa-solid fa-key"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-serif text-lg font-bold text-white">Formulir Check-In & Reservasi Kamar</h3>
+                                    <p class="text-xs text-slate-400">Petugas Shift Aktif: <span id="checkin-staff-display" class="text-gold-400 font-semibold">-</span></p>
+                                </div>
+                            </div>
+
+                            <form id="checkin-form" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nama Lengkap Tamu *</label>
+                                        <input type="text" id="ci-guest-name" required placeholder="Contoh: Bpk. Hendra Gunawan"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">No. KTP / Paspor & No. HP *</label>
+                                        <input type="text" id="ci-guest-id" required placeholder="NIK / 0812-XXXX-XXXX"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Pilih Kamar / Aula Tersedia *</label>
+                                        <select id="ci-room-select" required onchange="updateCheckinCalculator()"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Paket Sewa *</label>
+                                        <select id="ci-package" required onchange="updateCheckinCalculator()"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                            <option value="permalam">Permalam (Check-In 14:00 — Out 12:00 WIB)</option>
+                                            <option value="transit3jam">Transit Per 3 Jam (+3 Jam dari Check-In)</option>
+                                            <option value="aula">Sewa Aula Sekali Pakai (Lantai 6)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Tanggal Check-In *</label>
+                                        <input type="date" id="ci-date" required onchange="updateCheckinCalculator()"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Jam Check-In (WIB) *</label>
+                                        <input type="time" id="ci-time" value="14:00" required onchange="updateCheckinCalculator()"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div id="ci-duration-wrapper">
+                                        <label id="ci-duration-label" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Jumlah Malam *</label>
+                                        <input type="number" id="ci-duration" min="1" max="30" value="1" required onchange="updateCheckinCalculator()" onkeyup="updateCheckinCalculator()"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1.5">Diskon Kamar (Rp)</label>
+                                        <input type="number" id="ci-discount" min="0" step="1000" value="0" onchange="updateCheckinCalculator()" oninput="updateCheckinCalculator()"
+                                            placeholder="0"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-emerald-500/40 focus:border-emerald-400 rounded-xl text-sm text-emerald-300 font-semibold focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <!-- SKEMA PEMBAYARAN: BAYAR LUNAS VS DEPOSIT -->
+                                <div class="p-4 sm:p-5 rounded-2xl bg-navy-900/95 border border-gold-500/30 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                                        <div>
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-400">Batas Check-Out Otomatis</p>
+                                            <p id="ci-preview-checkout" class="text-xs font-bold text-amber-300 mt-0.5">-</p>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-400">Total Biaya Sewa Unit</p>
+                                            <p id="ci-preview-total" class="text-xl font-bold text-gold-400">Rp 0</p>
+                                            <p id="ci-preview-breakdown" class="text-[11px] text-slate-400">-</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Skema Pembayaran Awal *</label>
+                                            <select id="ci-payment-scheme" onchange="toggleDepositFields()"
+                                                class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                                <option value="lunas">Bayar Lunas (100%)</option>
+                                                <option value="deposit">Deposit / DP Sebagian (Sisa Bayar Saat Out)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Metode Pembayaran</label>
+                                            <select id="ci-payment-method"
+                                                class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                                <option value="Tunai (Cash)">Tunai (Cash)</option>
+                                                <option value="Transfer Bank">Transfer Bank</option>
+                                                <option value="QRIS">QRIS</option>
+                                                <option value="Kartu Debit / Kredit">Kartu Debit / Kredit</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Box Nominal Deposit (Tampil jika memilih Deposit) -->
+                                    <div id="ci-deposit-wrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-800/80">
+                                        <div>
+                                            <label class="block text-xs font-semibold uppercase tracking-wider text-gold-400 mb-1.5">Nominal Deposit / DP Dibayar (Rp) *</label>
+                                            <input type="number" id="ci-deposit-amount" min="10000" step="10000" value="100000" oninput="recalcDepositRemaining()"
+                                                class="w-full px-3.5 py-2.5 bg-navy-950 border border-gold-500/50 focus:border-gold-400 rounded-xl text-sm font-bold text-white focus:outline-none">
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col justify-center">
+                                            <span class="text-[11px] uppercase tracking-wider text-amber-300">Sisa Tagihan Kamar (Saat Check-Out)</span>
+                                            <span id="ci-deposit-remaining" class="text-lg font-bold text-amber-400 mt-0.5">Rp 0</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Catatan Khusus (Opsional)</label>
+                                        <input type="text" id="ci-notes" placeholder="Extra pillow, permintaan acara aula, dll."
+                                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <button type="submit"
+                                    class="w-full py-3.5 px-6 rounded-xl gold-gradient-bg text-obsidian font-bold text-sm uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                    <span>Proses Check-In & Terbitkan Faktur</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Kolom Kanan: Antrean Tamu Menginap (Tambah F&B & Check-Out) -->
+                        <div class="lg:col-span-5 luxury-glass rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                                        <i class="fa-solid fa-door-open"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-serif text-lg font-bold text-white">Tamu Aktif & Antrean Check-Out</h3>
+                                        <p class="text-xs text-slate-400">Tambah pesanan F&B atau proses pelunasan akhir</p>
+                                    </div>
+                                </div>
+
+                                <div id="checkout-active-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                                    <!-- Dirender dinamis -->
+                                </div>
+                            </div>
+
+                            <div class="mt-6 p-4 rounded-xl bg-navy-950/90 border border-slate-800 text-xs text-slate-400 leading-relaxed">
+                                <p class="font-semibold text-gold-400 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> Kebijakan Pelunasan & Overtime:</p>
+                                Tamu yang melakukan <strong class="text-white">Deposit</strong> atau memesan <strong class="text-sky-400">Makanan & Minuman</strong> wajib melunasi seluruh sisa tagihan saat Check-Out. Keterlambatan melewati batas waktu dikenakan <strong id="checkout-policy-rate" class="text-rose-400">Rp 50.000 / jam</strong>.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 3: 41 KAMAR & AULA LT. 6 ==================== -->
+                <section id="view-rooms" class="view-section hidden space-y-6 fade-in">
+                    <div class="luxury-glass rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Filter Lantai:</span>
+                            <button onclick="setRoomFloorFilter('ALL')" data-floor="ALL" class="floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-500 text-obsidian transition">Semua (42)</button>
+                            <button onclick="setRoomFloorFilter('2')" data-floor="2" class="floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-slate-300 hover:bg-navy-800 transition">Lantai 2 (9)</button>
+                            <button onclick="setRoomFloorFilter('3')" data-floor="3" class="floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-slate-300 hover:bg-navy-800 transition">Lantai 3 (9)</button>
+                            <button onclick="setRoomFloorFilter('4')" data-floor="4" class="floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-slate-300 hover:bg-navy-800 transition">Lantai 4 (9)</button>
+                            <button onclick="setRoomFloorFilter('5')" data-floor="5" class="floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-slate-300 hover:bg-navy-800 transition">Lantai 5 (9)</button>
+                            <button onclick="setRoomFloorFilter('6')" data-floor="6" class="floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-slate-300 hover:bg-navy-800 transition">Lantai 6 (5 + Aula)</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="room-type-filter" onchange="renderRoomsGrid()" class="px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white focus:border-gold-500 focus:outline-none">
+                                <option value="ALL">Semua Tipe (Deluxe, Standart, Aula)</option>
+                                <option value="Deluxe">Deluxe Suite (9 Kamar)</option>
+                                <option value="Standart">Standart Room (32 Kamar)</option>
+                                <option value="Aula">Aula Lantai 6 (1 Aula)</option>
+                            </select>
+                            <select id="room-status-filter" onchange="renderRoomsGrid()" class="px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white focus:border-gold-500 focus:outline-none">
+                                <option value="ALL">Semua Status</option>
+                                <option value="Available">Tersedia (Available)</option>
+                                <option value="Occupied">Terisi (Occupied)</option>
+                                <option value="Cleaning">Dibersihkan (Cleaning)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                        <!-- Dirender dinamis 41 kamar + 1 aula -->
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 4: BUKU TAMU, F&B & CETAK FAKTUR ==================== -->
+                <section id="view-guests" class="view-section hidden space-y-6 fade-in">
+                    <div class="luxury-glass rounded-2xl p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-serif text-xl font-bold text-white">Buku Tamu, Pesanan F&B & Arsip Faktur</h3>
+                                <p class="text-xs text-slate-400">Kelola pesanan makanan/minuman tamu menginap, pelunasan Check-Out & cetak faktur resmi</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="guest-search-input" onkeyup="renderGuestsTable()" placeholder="Cari nama tamu, kamar, atau faktur..."
+                                    class="px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-xs text-white w-full sm:w-64 focus:outline-none">
+                                <select id="guest-status-filter" onchange="renderGuestsTable()"
+                                    class="px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-xs text-white focus:outline-none">
+                                    <option value="ALL">Semua Status Tamu</option>
+                                    <option value="Checked-In">Sedang Menginap</option>
+                                    <option value="Checked-Out">Sudah Check-Out</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3.5 px-4">Faktur & Tamu</th>
+                                        <th class="py-3.5 px-4">Unit & Jadwal</th>
+                                        <th class="py-3.5 px-4">Rincian Tagihan (Kamar + F&B)</th>
+                                        <th class="py-3.5 px-4">Status Pembayaran</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi Operasional</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="guests-table-body" class="divide-y divide-slate-800/70 text-sm">
+                                    <!-- Dirender dinamis -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 5: KAS HARIAN & PENGELUARAN ==================== -->
+                <section id="view-cashier" class="view-section hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-4 luxury-glass rounded-2xl p-6 h-fit">
+                            <h3 class="font-serif text-lg font-bold text-white mb-1">Catat Transaksi Kas Shift</h3>
+                            <p class="text-xs text-slate-400 mb-5">Pencatatan otomatis menggunakan akun petugas aktif</p>
+
+                            <form id="cashier-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Jenis Transaksi</label>
+                                    <select id="tx-type" onchange="updateTxCategories()"
+                                        class="w-full px-4 py-3 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                        <option value="expense">Pengeluaran Operasional (Expense)</option>
+                                        <option value="income">Pemasukan Lainnya (F&B / Laundry / Tambahan)</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Kategori</label>
+                                    <select id="tx-category"
+                                        class="w-full px-4 py-3 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nominal (Rp)</label>
+                                    <input type="number" id="tx-amount" min="1000" step="500" required placeholder="Contoh: 150000"
+                                        class="w-full px-4 py-3 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Tanggal</label>
+                                    <input type="date" id="tx-date" required
+                                        class="w-full px-4 py-3 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Keterangan Transaksi</label>
+                                    <input type="text" id="tx-desc" required placeholder="Contoh: Pembelian amenities & laundry kamar"
+                                        class="w-full px-4 py-3 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+
+                                <button type="submit"
+                                    class="w-full py-3.5 px-5 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition">
+                                    <i class="fa-solid fa-plus-circle mr-1.5"></i> Simpan Transaksi Kas
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-8 luxury-glass rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-5">
+                                <div>
+                                    <h3 class="font-serif text-lg font-bold text-white">Mutasi Kas Pemasukan & Pengeluaran</h3>
+                                    <p class="text-xs text-slate-400">Seluruh riwayat deposit kamar, pelunasan Check-Out, F&B, denda overtime, dan biaya operasional</p>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                            <th class="py-3 px-4">Tanggal</th>
+                                            <th class="py-3 px-4">Keterangan</th>
+                                            <th class="py-3 px-4">Kategori</th>
+                                            <th class="py-3 px-4">Petugas Shift</th>
+                                            <th class="py-3 px-4 text-right">Nominal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cashier-table-body" class="divide-y divide-slate-800/70 text-sm">
+                                        <!-- Dirender dinamis -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 6: LAPORAN KEUANGAN (EKSKLUSIF MANAGER) ==================== -->
+                <section id="view-reports" class="view-section hidden space-y-6 fade-in">
+                    <div class="print-header hidden mb-6 border-b-2 border-slate-800 pb-4">
+                        <h1 class="text-2xl font-bold uppercase">GRAND MOHAGA HOTEL</h1>
+                        <p class="text-sm">Laporan Keuangan Eksekutif — Pemasukan, Pengeluaran & Laba Bersih</p>
+                    </div>
+
+                    <div class="luxury-glass rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
+                                <input type="date" id="rep-start-date" onchange="renderFinancialReport()"
+                                    class="px-3.5 py-2 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
+                                <input type="date" id="rep-end-date" onchange="renderFinancialReport()"
+                                    class="px-3.5 py-2 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Filter Jenis</label>
+                                <select id="rep-type-filter" onchange="renderFinancialReport()"
+                                    class="px-3.5 py-2 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                                    <option value="ALL">Semua Transaksi</option>
+                                    <option value="income">Hanya Pemasukan</option>
+                                    <option value="expense">Hanya Pengeluaran</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button onclick="printFinancialReport()"
+                            class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs uppercase tracking-wider shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak / Ekspor PDF Laporan</span>
+                        </button>
+                    </div>
+
+                    <!-- KPI Laba Rugi -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-emerald-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pemasukan (Revenue)</p>
+                            <h3 id="rep-total-income" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-2">Rp 0</h3>
+                            <p class="text-xs text-slate-400 mt-2">Kamar, Aula, F&B & Overtime</p>
+                        </div>
+
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-rose-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pengeluaran (Expense)</p>
+                            <h3 id="rep-total-expense" class="text-2xl sm:text-3xl font-bold text-rose-400 mt-2">Rp 0</h3>
+                            <p class="text-xs text-slate-400 mt-2">Operasional, Utilitas & Pemeliharaan</p>
+                        </div>
+
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-gold-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Laba Bersih (Net Profit)</p>
+                            <h3 id="rep-net-profit" class="text-2xl sm:text-3xl font-bold text-gold-400 mt-2">Rp 0</h3>
+                            <p id="rep-profit-margin" class="text-xs text-gold-300 mt-2 font-medium">Margin Keuntungan: 0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Visualisasi -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
+                        <div class="lg:col-span-8 luxury-glass rounded-2xl p-6">
+                            <h4 class="font-serif text-base font-bold text-white mb-4">Arus Kas Pemasukan vs Pengeluaran Harian</h4>
+                            <div class="h-72 w-full">
+                                <canvas id="cashflowChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-4 luxury-glass rounded-2xl p-6">
+                            <h4 class="font-serif text-base font-bold text-white mb-4">Komposisi Sumber Pendapatan</h4>
+                            <div class="h-72 w-full flex items-center justify-center">
+                                <canvas id="revenuePieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Rincian Audit -->
+                    <div class="luxury-glass rounded-2xl p-6">
+                        <h4 class="font-serif text-base font-bold text-white mb-4">Rincian Audit Transaksi Keuangan</h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3 px-4">Tanggal</th>
+                                        <th class="py-3 px-4">Tipe</th>
+                                        <th class="py-3 px-4">Kategori</th>
+                                        <th class="py-3 px-4">Keterangan</th>
+                                        <th class="py-3 px-4">Petugas Shift</th>
+                                        <th class="py-3 px-4 text-right">Jumlah (Rp)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-table-body" class="divide-y divide-slate-800/70 text-sm">
+                                    <!-- Dirender dinamis -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 7: PENGATURAN TARIF & AKUN SHIFT (EKSKLUSIF MANAGER) ==================== -->
+                <section id="view-settings" class="view-section hidden space-y-6 fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Pengaturan Tarif Kamar, Aula & Overtime -->
+                        <div class="lg:col-span-5 luxury-glass rounded-2xl p-6 h-fit">
+                            <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                    <i class="fa-solid fa-tags"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-serif text-lg font-bold text-white">Pengaturan Tarif Hotel</h3>
+                                    <p class="text-xs text-slate-400">Otoritas khusus Manager untuk mengubah harga sewa</p>
+                                </div>
+                            </div>
+
+                            <form id="rates-settings-form" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Kamar Standart Permalam (Rp)</label>
+                                    <input type="number" id="set-rate-standart-night" required min="10000" step="5000"
+                                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Kamar Deluxe Permalam (Rp)</label>
+                                    <input type="number" id="set-rate-deluxe-night" required min="10000" step="5000"
+                                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Standart Per 3 Jam (Rp)</label>
+                                        <input type="number" id="set-rate-standart-3h" required min="10000" step="5000"
+                                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Deluxe Per 3 Jam (Rp)</label>
+                                        <input type="number" id="set-rate-deluxe-3h" required min="10000" step="5000"
+                                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Aula Lantai 6 Sekali Pakai (Rp)</label>
+                                    <input type="number" id="set-rate-aula" required min="50000" step="50000"
+                                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-rose-300 mb-1">Biaya Keterlambatan / Overtime Per Jam (Rp)</label>
+                                    <input type="number" id="set-rate-overtime" required min="5000" step="5000"
+                                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                </div>
+
+                                <button type="submit"
+                                    class="w-full py-3 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition mt-2">
+                                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan Tarif
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Manajemen Akun & Nama Resepsionis Multi-Shift -->
+                        <div class="lg:col-span-7 luxury-glass rounded-2xl p-6 space-y-6">
+                            <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+                                <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                                    <i class="fa-solid fa-users-gear"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-serif text-lg font-bold text-white">Manajemen Pegawai & Shift Resepsionis</h3>
+                                    <p class="text-xs text-slate-400">Tambah, ubah profil, email login, nomor HP, shift, dan password resepsionis</p>
+                                </div>
+                            </div>
+
+                            <!-- Form Tambah Petugas Resepsionis Baru -->
+                            <form id="add-staff-form" class="p-4 rounded-2xl bg-navy-900/90 border border-slate-800 space-y-3">
+                                <p class="text-xs font-bold uppercase tracking-wider text-gold-400">Tambah Akun Shift Resepsionis Baru</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <input type="text" id="new-staff-name" required placeholder="Nama Lengkap Resepsionis"
+                                        class="px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                                    <input type="text" id="new-staff-shift" required placeholder="Keterangan Shift (Misal: Shift Malam)"
+                                        class="px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                                    <input type="email" id="new-staff-email" required placeholder="Email untuk Login"
+                                        class="px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                                    <input type="tel" id="new-staff-phone" placeholder="Nomor HP (opsional)"
+                                        class="px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                                    <input type="password" id="new-staff-password" required minlength="8" placeholder="Password awal (min. 8 karakter)"
+                                        class="px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                                </div>
+                                <button type="submit"
+                                    class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs uppercase tracking-wider transition">
+                                    <i class="fa-solid fa-user-plus mr-1"></i> Daftarkan Akun Resepsionis
+                                </button>
+                            </form>
+
+                            <!-- Daftar Akun Resepsionis Terdaftar -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                            <th class="py-2.5 px-3">Nama Petugas & Shift</th>
+                                            <th class="py-2.5 px-3">Email Login</th>
+                                            <th class="py-2.5 px-3">Nomor HP</th>
+                                            <th class="py-2.5 px-3 text-right">Kelola</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="staff-list-body" class="divide-y divide-slate-800/70 text-xs">
+                                        <!-- Dirender dinamis -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 1: TAMBAH PESANAN MAKANAN / MINUMAN / LAYANAN (F&B) ==================== -->
+    <div id="fnb-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="luxury-glass w-full max-w-2xl rounded-3xl p-6 sm:p-7 shadow-luxury border border-gold-500/40 fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-utensils text-gold-400"></i>
+                        <span>Pesanan Makanan, Minuman & Layanan</span>
+                    </h3>
+                    <p id="fnb-guest-subtitle" class="text-xs text-slate-400 mt-1">Tamu: -</p>
+                </div>
+                <button onclick="closeFnbModal()" class="w-9 h-9 rounded-xl bg-navy-900 hover:bg-navy-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-5 space-y-5">
+                <!-- Pilihan Cepat Menu Hotel -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gold-400 mb-2">Pilih Cepat Menu Hotel (Klik untuk mengisi)</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="selectQuickFnb('Nasi Goreng Spesial Mohaga', 45000)" class="p-2.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-500/50 text-left transition">
+                            <p class="text-xs font-semibold text-white truncate">Nasi Goreng Spesial</p>
+                            <p class="text-[11px] text-gold-400 font-bold">Rp 45.000</p>
+                        </button>
+                        <button type="button" onclick="selectQuickFnb('Ayam Bakar Madu Mohaga', 55000)" class="p-2.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-500/50 text-left transition">
+                            <p class="text-xs font-semibold text-white truncate">Ayam Bakar Madu</p>
+                            <p class="text-[11px] text-gold-400 font-bold">Rp 55.000</p>
+                        </button>
+                        <button type="button" onclick="selectQuickFnb('Kopi Arabika Mandailing', 25000)" class="p-2.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-500/50 text-left transition">
+                            <p class="text-xs font-semibold text-white truncate">Kopi Arabika</p>
+                            <p class="text-[11px] text-gold-400 font-bold">Rp 25.000</p>
+                        </button>
+                        <button type="button" onclick="selectQuickFnb('Jus Alpukat / Segar', 22000)" class="p-2.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-500/50 text-left transition">
+                            <p class="text-xs font-semibold text-white truncate">Jus Alpukat / Segar</p>
+                            <p class="text-[11px] text-gold-400 font-bold">Rp 22.000</p>
+                        </button>
+                        <button type="button" onclick="selectQuickFnb('Air Mineral / Soft Drink', 15000)" class="p-2.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-500/50 text-left transition">
+                            <p class="text-xs font-semibold text-white truncate">Air Mineral / Soft Drink</p>
+                            <p class="text-[11px] text-gold-400 font-bold">Rp 15.000</p>
+                        </button>
+                        <button type="button" onclick="selectQuickFnb('Extra Bed / Laundry Express', 100000)" class="p-2.5 rounded-xl bg-navy-900/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-500/50 text-left transition">
+                            <p class="text-xs font-semibold text-white truncate">Extra Bed / Layanan</p>
+                            <p class="text-[11px] text-gold-400 font-bold">Rp 100.000</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Input Item F&B -->
+                <form id="fnb-form" class="p-4 rounded-2xl bg-navy-950/90 border border-slate-800 space-y-3">
+                    <input type="hidden" id="fnb-guest-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Nama Item / Pesanan</label>
+                            <input type="text" id="fnb-item-name" required placeholder="Contoh: Nasi Goreng + Teh Manis"
+                                class="w-full px-3.5 py-2.5 bg-navy-900 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Qty</label>
+                            <input type="number" id="fnb-item-qty" required min="1" value="1"
+                                class="w-full px-3 py-2.5 bg-navy-900 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white text-center focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Harga Satuan (Rp)</label>
+                            <input type="number" id="fnb-item-price" required min="1000" step="1000" placeholder="45000"
+                                class="w-full px-3.5 py-2.5 bg-navy-900 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase tracking-wider hover:brightness-110 transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Masukkan ke Tagihan Tamu</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Riwayat Pesanan F&B Tamu -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Daftar Pesanan Masuk Tagihan Tamu</h4>
+                        <span id="fnb-modal-total" class="text-sm font-bold text-gold-400">Total F&B: Rp 0</span>
+                    </div>
+                    <div id="fnb-items-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Diisi via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: PROSES CHECK-OUT & PELUNASAN TAGIHAN ==================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="luxury-glass w-full max-w-xl rounded-3xl p-6 sm:p-7 shadow-luxury border border-gold-500/40 fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-white">Proses Check-Out & Pelunasan</h3>
+                    <p id="co-guest-info" class="text-xs text-slate-400 mt-1">Tamu: -</p>
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-9 h-9 rounded-xl bg-navy-900 hover:bg-navy-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="checkout-form" class="mt-5 space-y-4">
+                <input type="hidden" id="co-guest-id">
+                <div class="p-3.5 rounded-2xl bg-navy-900/90 border border-slate-800 flex justify-between items-center text-sm">
+                    <span class="text-slate-400">Batas Waktu Check-Out:</span>
+                    <span id="co-deadline-text" class="font-bold text-gold-400">-</span>
+                </div>
+
+                <!-- Input Jam Keterlambatan -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Keterlambatan / Overtime (Jam)</label>
+                    <div class="flex items-center gap-3">
+                        <input type="number" id="co-overtime-hours" min="0" max="48" value="0" oninput="updateCheckoutSummary()"
+                            class="w-28 px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white font-bold focus:outline-none">
+                        <span class="text-xs text-slate-400">x <strong id="co-rate-label" class="text-gold-400">Rp 50.000</strong> / jam</span>
+                    </div>
+                </div>
+
+                <!-- Rincian Tagihan Lengkap -->
+                <div class="p-4 rounded-2xl bg-navy-950 border border-gold-500/30 space-y-2.5 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Biaya Sewa Kamar / Aula:</span>
+                        <span id="co-base-fee" class="font-semibold text-white">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Total Makanan, Minuman & Layanan (<span id="co-fnb-count">0</span> item):</span>
+                        <span id="co-fnb-fee" class="font-semibold text-sky-400">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Denda Keterlambatan (Overtime):</span>
+                        <span id="co-overtime-fee" class="font-semibold text-rose-400">Rp 0</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800 flex justify-between font-semibold">
+                        <span class="text-slate-200">Grand Total Tagihan:</span>
+                        <span id="co-grand-total" class="text-white">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-400">
+                        <span>Sudah Dibayar (Deposit / Awal):</span>
+                        <span id="co-deposit-paid" class="font-semibold">- Rp 0</span>
+                    </div>
+                    <div class="pt-2.5 border-t border-gold-500/30 flex justify-between items-center">
+                        <span class="font-bold uppercase text-xs tracking-wider text-amber-300">Sisa Tagihan Harus Dibayar:</span>
+                        <span id="co-remaining-due" class="font-serif text-xl font-bold gold-gradient-text">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Pembayaran Pelunasan Saat Check-Out -->
+                <div class="p-4 rounded-2xl bg-navy-900/90 border border-slate-700/80 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nominal Bayar Pelunasan (Rp)</label>
+                            <input type="number" id="co-pay-amount" min="0" step="1000" oninput="updateCheckoutChange()"
+                                class="w-full px-3.5 py-2.5 bg-navy-950 border border-gold-500/50 focus:border-gold-400 rounded-xl text-sm font-bold text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Metode Pelunasan</label>
+                            <select id="co-pay-method" class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                <option value="Tunai (Cash)">Tunai (Cash)</option>
+                                <option value="Transfer Bank">Transfer Bank</option>
+                                <option value="QRIS">QRIS</option>
+                                <option value="Kartu Debit / Kredit">Kartu Debit / Kredit</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-xs pt-1">
+                        <span class="text-slate-400">Kembalian / Status Pelunasan:</span>
+                        <span id="co-change-label" class="font-bold text-emerald-400">Pas (Lunas)</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeCheckoutModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-sm hover:bg-navy-800">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient-bg text-obsidian font-bold text-sm uppercase tracking-wider hover:brightness-110 flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Lunasi, Check-Out & Cetak Faktur</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: CETAK FAKTUR / INVOICE RESMI TAMU ==================== -->
+    <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto">
+        <div class="w-full max-w-3xl bg-white text-slate-900 rounded-3xl shadow-2xl overflow-hidden my-auto fade-in">
+            <!-- Toolbar Modal (Disembunyikan saat print) -->
+            <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between no-print">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-invoice text-gold-400"></i>
+                    <span class="text-sm font-bold tracking-wide">Pratinjau Faktur Resmi Tamu</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="triggerPrintInvoice()" class="px-4 py-2 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase tracking-wider hover:brightness-110 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak Faktur / PDF</span>
+                    </button>
+                    <button onclick="closeInvoiceModal()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Konten Faktur Cetak -->
+            <div id="invoice-printable-area" class="p-6 sm:p-10 bg-white text-slate-900">
+               <!-- Kop Surat Hotel -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-slate-900 pb-6 mb-6 gap-4">
+    <div class="flex items-center gap-4 min-w-0">
+        <img src="MOHAGA.png" alt="Logo Grand Mohaga" class="w-16 h-16 object-contain rounded-xl shrink-0">
+        <div class="min-w-0">
+            <h2 class="font-display text-xl sm:text-2xl font-bold tracking-wider text-slate-900">GRAND MOHAGA HOTEL</h2>
+            <p class="text-xs text-slate-600 mt-1">Jl. Semarang No.4-6 Kota Medan Sumut • Reservasi & Front Office 24 Jam</p>
+            <p class="text-xs text-slate-600">HP: 081375900204 • Email: grandmohagahotel@gmail.com</p>
+        </div>
+    </div>
+    <div class="sm:text-right shrink-0">
+        <span class="inline-block px-3 py-1 bg-slate-900 text-amber-400 text-xs font-bold uppercase tracking-widest rounded">OFFICIAL INVOICE</span>
+        <p id="inv-number" class="text-sm font-bold text-slate-900 mt-2">NO. FAKTUR: GMH-001</p>
+        <p id="inv-date" class="text-xs text-slate-500">Tanggal Cetak: -</p>
+    </div>
+</div>
+                <!-- Informasi Tamu & Menginap -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6 text-xs">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <p class="uppercase tracking-wider font-bold text-slate-500 text-[10px]">Ditagihkan Kepada (Guest):</p>
+                        <p id="inv-guest-name" class="text-base font-bold text-slate-900">-</p>
+                        <p id="inv-guest-detail" class="text-slate-600">-</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <p class="uppercase tracking-wider font-bold text-slate-500 text-[10px]">Detail Menginap / Penggunaan Unit:</p>
+                        <p id="inv-room-info" class="font-bold text-slate-900">-</p>
+                        <p id="inv-checkin-info" class="text-slate-600">Check-In: -</p>
+                        <p id="inv-checkout-info" class="text-slate-600">Batas Check-Out: -</p>
+                    </div>
+                </div>
+
+                <!-- Tabel Rincian Tagihan -->
+                <table class="w-full text-sm border-collapse mb-6">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4 text-left">Deskripsi Layanan / Item Tagihan</th>
+                            <th class="py-3 px-4 text-center">Qty / Durasi</th>
+                            <th class="py-3 px-4 text-right">Harga Satuan</th>
+                            <th class="py-3 px-4 text-right">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inv-items-body" class="divide-y divide-slate-200 border-b border-slate-300">
+                        <!-- Diisi via JS -->
+                    </tbody>
+                </table>
+
+                <!-- Ringkasan Total, Deposit & Sisa Tagihan -->
+                <div class="flex flex-col sm:flex-row justify-between gap-6 items-start mb-10">
+                    <div class="text-xs text-slate-600 space-y-1 max-w-xs">
+                        <p class="font-bold text-slate-800 uppercase tracking-wider">Riwayat & Metode Pembayaran:</p>
+                        <p id="inv-payment-notes">-</p>
+                    </div>
+                    <div class="w-full sm:w-80 space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex justify-between text-slate-600">
+                            <span>Total Tagihan Keseluruhan:</span>
+                            <span id="inv-grand-total" class="font-semibold text-slate-900">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-700">
+                            <span>Deposit / Pembayaran Awal:</span>
+                            <span id="inv-deposit-paid" class="font-semibold">- Rp 0</span>
+                        </div>
+                        <div id="inv-checkout-paid-row" class="hidden flex justify-between text-emerald-700">
+                            <span>Pelunasan Check-Out:</span>
+                            <span id="inv-checkout-paid" class="font-semibold">- Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-base font-bold text-slate-900 pt-2 border-t-2 border-slate-900">
+                            <span id="inv-balance-label">SISA TAGIHAN:</span>
+                            <span id="inv-balance-value">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tanda Tangan -->
+                <div class="grid grid-cols-2 gap-8 pt-6 border-t border-slate-200 text-xs text-slate-600">
+                    <div>
+                        <p class="font-semibold text-slate-800 mb-1">Ketentuan Hotel:</p>
+                        <p>• Waktu Check-In standar dimulai pukul 14.00 WIB.</p>
+                        <p>• Batas Check-Out paling lambat pukul 12.00 WIB (harian) atau sesuai paket 3 jam.</p>
+                        <p>• Keterlambatan dikenakan biaya tambahan sesuai tarif berlaku.</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="mb-14">Hormat Kami,<br><strong class="text-slate-900">Resepsionis GRAND MOHAGA</strong></p>
+                        <p id="inv-receptionist-sign" class="font-bold text-slate-900 underline">Nama Resepsionis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: EDIT AKUN SHIFT RESEPSIONIS (KHUSUS MANAGER) ==================== -->
+    <div id="edit-staff-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="luxury-glass w-full max-w-md rounded-3xl p-6 shadow-luxury border border-gold-500/40 fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="font-serif text-lg font-bold text-white">Edit Data Shift Resepsionis</h3>
+                <button onclick="closeEditStaffModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="edit-staff-form" class="mt-4 space-y-3.5">
+                <input type="hidden" id="edit-staff-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap Petugas</label>
+                    <input type="text" id="edit-staff-name" required class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Keterangan Shift</label>
+                    <input type="text" id="edit-staff-shift" required class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Email Login</label>
+                    <input type="email" id="edit-staff-email" required class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nomor HP</label>
+                    <input type="tel" id="edit-staff-phone" class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Password Baru (kosongkan jika tidak diubah)</label>
+                    <input type="password" id="edit-staff-password" minlength="8" autocomplete="new-password" placeholder="Opsional, minimal 8 karakter" class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-sm text-white">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditStaffModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs text-slate-300">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIKA BISNIS & STATE ==================== -->
+    <script>
+        const STORAGE_KEY = 'grand_mohaga_hotel_state_v3';
+        const SUPABASE_URL = 'https://bjnhxmxtmlracycgmalf.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eJPeXRpMWMOJzPBKAbCsSA_tTmMCRIW';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        let cloudSaveTimer = null;
+        let cloudSaveInProgress = Promise.resolve();
+        const MANAGER_ACCOUNT = {
+            id: 'mgr-1',
+            username: 'manager',
+            name: 'Bpk. Rahmat Hidayat (Manager)',
+            shift: 'Executive Management',
+            role: 'manager'
+        };
+
+        let appState = {
+            currentUser: null,
+            selectedFloor: 'ALL',
+            rates: {
+                standartNight: 250000,
+                deluxeNight: 350000,
+                aulaOnce: 1000000,
+                standart3H: 100000,
+                deluxe3H: 200000,
+                overtimePerHour: 50000
+            },
+            receptionists: [],
+            rooms: [],
+            guests: [],
+            transactions: []
+        };
+
+        let cashflowChartInstance = null;
+        let revenuePieChartInstance = null;
+
+        // ==================== HELPER FORMAT & TANGGAL ====================
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(angka || 0);
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        }
+
+        function getNowTimeStr() {
+            const d = new Date();
+            return d.toTimeString().slice(0, 5);
+        }
+
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'border-emerald-500/50 bg-navy-900/95 text-emerald-300',
+                error: 'border-rose-500/50 bg-navy-900/95 text-rose-300',
+                warning: 'border-amber-500/50 bg-navy-900/95 text-amber-300',
+                info: 'border-gold-500/50 bg-navy-900/95 text-gold-300'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-crown text-gold-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 p-4 rounded-2xl border shadow-luxury backdrop-blur-md fade-in ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i>
+                <p class="text-xs sm:text-sm font-medium leading-snug">${message}</p>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==================== PEMBANGKIT DATA MASTER 41 KAMAR + 1 AULA ====================
+        function buildMasterRooms() {
+            const deluxeSet = new Set(['200', '300', '400', '500', '600', '601', '602', '603', '604']);
+            const rooms = [];
+
+            // Lantai 2, 3, 4, 5 (masing-masing x00 s.d. x08)
+            ['2', '3', '4', '5'].forEach(floor => {
+                for (let i = 0; i <= 8; i++) {
+                    const num = `${floor}0${i}`;
+                    rooms.push({
+                        id: `rm-${num}`,
+                        number: num,
+                        floor: floor,
+                        type: deluxeSet.has(num) ? 'Deluxe' : 'Standart',
+                        status: 'Available',
+                        guestId: null
+                    });
+                }
+            });
+
+            // Lantai 6 (600 s.d. 604 -> Deluxe)
+            for (let i = 0; i <= 4; i++) {
+                const num = `60${i}`;
+                rooms.push({
+                    id: `rm-${num}`,
+                    number: num,
+                    floor: '6',
+                    type: 'Deluxe',
+                    status: 'Available',
+                    guestId: null
+                });
+            }
+
+            // Aula di Lantai 6
+            rooms.push({
+                id: 'rm-aula-6',
+                number: 'AULA LT.6',
+                floor: '6',
+                type: 'Aula',
+                status: 'Available',
+                guestId: null
+            });
+
+            return rooms;
+        }
+
+        function getSerializableState() {
+            return {
+                rates: appState.rates,
+                receptionists: appState.receptionists.map(({ password, ...staff }) => staff),
+                rooms: appState.rooms,
+                guests: appState.guests,
+                transactions: appState.transactions
+            };
+        }
+
+        function applySerializableState(state) {
+            if (!state || typeof state !== 'object') return;
+            appState.rates = state.rates || appState.rates;
+            appState.receptionists = state.receptionists || appState.receptionists;
+            appState.rooms = Array.isArray(state.rooms) && state.rooms.length === 42 ? state.rooms : buildMasterRooms();
+            appState.guests = Array.isArray(state.guests) ? state.guests : [];
+            appState.transactions = Array.isArray(state.transactions) ? state.transactions : [];
+        }
+
+        function saveState() {
+            const toStore = getSerializableState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+            if (!supabaseClient.auth.getSession) return;
+            clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(() => {
+                cloudSaveInProgress = cloudSaveInProgress.then(async () => {
+                    const { data: sessionData } = await supabaseClient.auth.getSession();
+                    if (!sessionData?.session) return;
+                    const { error } = await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
+                    if (error) {
+                        console.error('Gagal menyimpan ke Supabase:', error);
+                        showToast('Data tersimpan lokal, tetapi sinkronisasi Supabase gagal: ' + error.message, 'error');
+                    }
+                }).catch(err => console.error('Cloud save error:', err));
+            }, 500);
+        }
+
+        async function loadStateFromSupabase() {
+            const { data, error } = await supabaseClient
+                .from('hotel_app_state')
+                .select('state')
+                .eq('id', 'grand-mohaga-main')
+                .maybeSingle();
+            if (error) throw error;
+            if (data?.state) {
+                applySerializableState(data.state);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializableState()));
+                return true;
+            }
+            // Database masih kosong: migrasikan data browser yang ada (atau data awal) ke cloud.
+            const { error: saveError } = await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
+            if (saveError) throw saveError;
+            return false;
+        }
+
+        function loadOrSeedState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState.rates = parsed.rates || appState.rates;
+                    appState.receptionists = parsed.receptionists || appState.receptionists;
+                    appState.rooms = parsed.rooms && parsed.rooms.length === 42 ? parsed.rooms : buildMasterRooms();
+                    appState.guests = parsed.guests || [];
+                    appState.transactions = parsed.transactions || [];
+                    return;
+                } catch (e) {
+                    console.warn('Resetting state due to parse error');
+                }
+            }
+
+            // Seed awal agar langsung siap pakai & terisi simulasi nyata
+            appState.rooms = buildMasterRooms();
+            const today = getTodayStr();
+            const tomorrowDate = new Date();
+            tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+            const tomorrow = tomorrowDate.toISOString().split('T')[0];
+
+            // Tamu 1: Kamar 200 (Deluxe) dengan skema Deposit + Pesanan F&B
+            const r200 = appState.rooms.find(r => r.number === '200');
+            if (r200) { r200.status = 'Occupied'; r200.guestId = 'gst-1'; }
+
+            // Tamu 2: Kamar 201 (Standart) Lunas Awal
+            const r201 = appState.rooms.find(r => r.number === '201');
+            if (r201) { r201.status = 'Occupied'; r201.guestId = 'gst-2'; }
+
+            // Kamar 300 status Cleaning
+            const r300 = appState.rooms.find(r => r.number === '300');
+            if (r300) { r300.status = 'Cleaning'; }
+
+            appState.guests = [
+                {
+                    id: 'gst-1',
+                    invoiceNo: 'GMH-2026-001',
+                    name: 'Bpk. Hendra Gunawan',
+                    identity: '1271041508850002 / 0812-6044-8811',
+                    roomId: 'rm-200',
+                    roomNumber: '200',
+                    roomType: 'Deluxe',
+                    packageType: 'permalam',
+                    packageLabel: 'Permalam (Check-In 14:00 — Out 12:00 WIB)',
+                    duration: 2,
+                    unitRate: 350000,
+                    baseAmount: 700000,
+                    fnbItems: [
+                        { id: 'fnb-1', name: 'Nasi Goreng Spesial Mohaga', qty: 2, price: 45000, subtotal: 90000, time: '19:30', staff: 'Rizky Pratama' },
+                        { id: 'fnb-2', name: 'Kopi Arabika Mandailing', qty: 2, price: 25000, subtotal: 50000, time: '20:10', staff: 'Rizky Pratama' }
+                    ],
+                    overtimeHours: 0,
+                    overtimeFee: 0,
+                    depositPaid: 300000,
+                    depositMethod: 'Transfer Bank',
+                    checkoutPaid: 0,
+                    checkoutMethod: '-',
+                    checkinDate: today,
+                    checkinTime: '14:00',
+                    checkoutDate: tomorrow,
+                    checkoutTime: '12:00',
+                    status: 'Checked-In',
+                    staffName: 'Nadia Kusuma',
+                    notes: 'Deposit awal Rp 300.000, pelunasan saat Check-Out.'
+                },
+                {
+                    id: 'gst-2',
+                    invoiceNo: 'GMH-2026-002',
+                    name: 'Ibu Sari Wulandari',
+                    identity: '1271085204920007 / 0813-7721-9045',
+                    roomId: 'rm-201',
+                    roomNumber: '201',
+                    roomType: 'Standart',
+                    packageType: 'permalam',
+                    packageLabel: 'Permalam (Check-In 14:00 — Out 12:00 WIB)',
+                    duration: 1,
+                    unitRate: 250000,
+                    baseAmount: 250000,
+                    fnbItems: [],
+                    overtimeHours: 0,
+                    overtimeFee: 0,
+                    depositPaid: 250000,
+                    depositMethod: 'Tunai (Cash)',
+                    checkoutPaid: 0,
+                    checkoutMethod: '-',
+                    checkinDate: today,
+                    checkinTime: '14:00',
+                    checkoutDate: tomorrow,
+                    checkoutTime: '12:00',
+                    status: 'Checked-In',
+                    staffName: 'Nadia Kusuma',
+                    notes: 'Sudah lunas sewa kamar saat Check-In.'
+                }
+            ];
+
+            appState.transactions = [
+                {
+                    id: 'tx-1',
+                    date: today,
+                    type: 'income',
+                    category: 'Deposit / DP Kamar',
+                    description: 'Deposit Awal Kamar 200 (Deluxe 2 Malam) - Bpk. Hendra Gunawan [Transfer Bank]',
+                    amount: 300000,
+                    staffName: 'Nadia Kusuma'
+                },
+                {
+                    id: 'tx-2',
+                    date: today,
+                    type: 'income',
+                    category: 'Pelunasan Sewa Kamar',
+                    description: 'Pelunasan Kamar 201 (Standart 1 Malam) - Ibu Sari Wulandari [Tunai (Cash)]',
+                    amount: 250000,
+                    staffName: 'Nadia Kusuma'
+                },
+                {
+                    id: 'tx-3',
+                    date: today,
+                    type: 'expense',
+                    category: 'Housekeeping & Amenities',
+                    description: 'Pembelian Amenities, Sabun & Laundry Linen Kamar',
+                    amount: 175000,
+                    staffName: 'Nadia Kusuma'
+                }
+            ];
+
+            saveState();
+        }
+
+        // Helper Kalkulasi Finansial Lengkap Per Tamu
+        function getGuestFinancials(g) {
+            const fnbItems = g.fnbItems || [];
+            const fnbTotal = fnbItems.reduce((sum, item) => sum + (item.subtotal || 0), 0);
+            const overtimeFee = g.overtimeFee || 0;
+            const grandTotal = (g.baseAmount || 0) + fnbTotal + overtimeFee;
+            const depositPaid = g.depositPaid !== undefined ? g.depositPaid : grandTotal;
+            const checkoutPaid = g.checkoutPaid || 0;
+            const totalPaid = depositPaid + checkoutPaid;
+            const remainingBalance = Math.max(0, grandTotal - totalPaid);
+            const isPaidOff = remainingBalance === 0;
+
+            return {
+                fnbItems,
+                fnbTotal,
+                overtimeFee,
+                grandTotal,
+                depositPaid,
+                checkoutPaid,
+                totalPaid,
+                remainingBalance,
+                isPaidOff
+            };
+        }
+
+        // ==================== AUTENTIKASI & ROLE-BASED ACCESS CONTROL ====================
+        function renderLoginQuickFill() {
+            // Tidak lagi menampilkan username/password contoh. Autentikasi dilakukan oleh Supabase.
+        }
+
+        function fillLogin(user, pass) {
+            document.getElementById('username').value = user;
+            document.getElementById('password').value = pass;
+        }
+
+        document.getElementById('toggle-password').addEventListener('click', function () {
+            const pwdInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        async function completeSupabaseLogin(authUser) {
+            const metadata = authUser.user_metadata || {};
+            const role = authUser.app_metadata?.role;
+            if (!['manager', 'recepsionist'].includes(role)) {
+                await supabaseClient.auth.signOut();
+                throw new Error('Role akun belum diatur. Hubungi Manager untuk memastikan role akun.');
+            }
+            await loadStateFromSupabase();
+            appState.currentUser = {
+                id: authUser.id,
+                username: authUser.email,
+                name: metadata.display_name || metadata.name || authUser.email,
+                shift: metadata.shift || (role === 'manager' ? 'Executive Management' : 'Front Office'),
+                role
+            };
+            if (role === 'manager') {
+                try { await refreshReceptionistsFromAuth(); }
+                catch (e) { console.error('Gagal memuat daftar resepsionis:', e); showToast('Daftar resepsionis belum dapat dimuat: ' + e.message, 'error'); }
+            }
+            enterApp();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const submitButton = this.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.classList.add('opacity-60');
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                await completeSupabaseLogin(data.user);
+            } catch (error) {
+                console.error('Supabase login error:', error);
+                showToast('Login gagal: ' + (error.message || 'Periksa email dan kata sandi.'), 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.classList.remove('opacity-60');
+            }
+        });
+
+        function enterApp() {
+            const user = appState.currentUser;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            document.getElementById('active-user-name').textContent = user.name;
+            document.getElementById('topbar-staff-label').textContent = user.name;
+            document.getElementById('checkin-staff-display').textContent = `${user.name} (${user.shift || user.role.toUpperCase()})`;
+            document.getElementById('role-avatar').textContent = user.name.charAt(0).toUpperCase();
+
+            const roleBadge = document.getElementById('active-user-role-badge');
+            const roleDot = document.getElementById('role-dot');
+            const managerSection = document.getElementById('manager-menu-section');
+
+            if (user.role === 'manager') {
+                roleBadge.textContent = 'MANAGER • FULL ACCESS';
+                roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-400 truncate';
+                roleDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                managerSection.classList.remove('hidden');
+            } else {
+                roleBadge.textContent = `RECEPSIONIST • ${user.shift || 'FRONT OFFICE'}`;
+                roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider text-gold-400 truncate';
+                roleDot.className = 'w-2 h-2 rounded-full bg-gold-400 animate-pulse';
+                managerSection.classList.add('hidden');
+            }
+
+            const today = getTodayStr();
+            document.getElementById('ci-date').value = today;
+            document.getElementById('tx-date').value = today;
+            document.getElementById('rep-start-date').value = today;
+            document.getElementById('rep-end-date').value = today;
+
+            updateTxCategories();
+            navigateTo('dashboard');
+            showToast(`Selamat bertugas, ${user.name}!`, 'success');
+        }
+
+        async function logout() {
+            if (cloudSaveTimer) {
+                clearTimeout(cloudSaveTimer);
+                cloudSaveTimer = null;
+                try {
+                    const { data: sessionData } = await supabaseClient.auth.getSession();
+                    if (sessionData?.session) await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
+                } catch (e) { console.error('Final sync failed:', e); }
+            }
+            await supabaseClient.auth.signOut();
+            appState.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('password').value = '';
+            showToast('Sesi ditutup. Silakan login untuk shift berikutnya.', 'info');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function navigateTo(viewName) {
+            if ((viewName === 'reports' || viewName === 'settings') && appState.currentUser?.role !== 'manager') {
+                showToast('Akses Ditolak! Menu ini khusus untuk user Manager.', 'error');
+                return;
+            }
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.classList.add('bg-navy-800', 'text-gold-400', 'border', 'border-gold-500/30');
+                } else {
+                    btn.classList.remove('bg-navy-800', 'text-gold-400', 'border', 'border-gold-500/30');
+                }
+            });
+
+            const meta = {
+                dashboard: ['Dashboard Operasional', 'GRAND MOHAGA HOTEL — Ringkasan Hunian & Kas Harian'],
+                checkin: ['Check-In & Deposit Tamu', 'Pengaturan Check-In 14:00 WIB, Batas Check-Out 12:00 WIB & Skema Deposit'],
+                rooms: ['Status 41 Kamar & Aula Lantai 6', '9 Kamar Deluxe, 32 Kamar Standart & 1 Aula Acara Lantai 6'],
+                guests: ['Buku Tamu, F&B & Cetak Faktur', 'Kelola pesanan makanan/minuman, pelunasan Check-Out & faktur resmi'],
+                cashier: ['Kas Harian & Pengeluaran', 'Catatan Deposit, Pelunasan Kamar, F&B & Pengeluaran Operasional'],
+                reports: ['Laporan Keuangan Eksekutif', 'Analisis Pemasukan, Pengeluaran & Laba Bersih (Otoritas Manager)'],
+                settings: ['Pengaturan Tarif & Akun Shift', 'Kendali Harga Kamar/Aula & Akun Pegawai Resepsionis (Otoritas Manager)']
+            };
+            if (meta[viewName]) {
+                document.getElementById('page-title').textContent = meta[viewName][0];
+                document.getElementById('page-subtitle').textContent = meta[viewName][1];
+            }
+
+            if (viewName === 'dashboard') renderDashboard();
+            if (viewName === 'checkin') prepareCheckinView();
+            if (viewName === 'rooms') renderRoomsGrid();
+            if (viewName === 'guests') renderGuestsTable();
+            if (viewName === 'cashier') renderCashierTable();
+            if (viewName === 'reports') renderFinancialReport();
+            if (viewName === 'settings') renderSettingsView();
+
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    toggleSidebar();
+                }
+            }
+        }
+
+        // ==================== 1. DASHBOARD UTAMA ====================
+        function renderDashboard() {
+            const totalUnits = appState.rooms.length;
+            const occupied = appState.rooms.filter(r => r.status === 'Occupied').length;
+            const available = appState.rooms.filter(r => r.status === 'Available').length;
+            const cleaning = appState.rooms.filter(r => r.status === 'Cleaning').length;
+            const ratePct = Math.round((occupied / totalUnits) * 100);
+
+            document.getElementById('stat-occupied').textContent = occupied;
+            document.getElementById('stat-occupancy-rate').textContent = `${ratePct}% Tingkat Hunian Aktif`;
+            document.getElementById('stat-available').textContent = `${available} Unit`;
+            document.getElementById('stat-cleaning-note').textContent = `${cleaning} Unit dalam pembersihan`;
+
+            const today = getTodayStr();
+            const todayIncome = appState.transactions
+                .filter(t => t.date === today && t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const activeGuests = appState.guests.filter(g => g.status === 'Checked-In');
+            const totalPendingBalance = activeGuests.reduce((sum, g) => sum + getGuestFinancials(g).remainingBalance, 0);
+
+            document.getElementById('stat-today-income').textContent = formatRupiah(todayIncome);
+            document.getElementById('stat-pending-balance').textContent = formatRupiah(totalPendingBalance);
+
+            // Render Banner Tarif
+            const r = appState.rates;
+            document.getElementById('banner-overtime-rate').textContent = `${formatRupiah(r.overtimePerHour)} / jam`;
+            document.getElementById('dashboard-rate-cards').innerHTML = `
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Standart Permalam</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.standartNight)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/30">
+                    <span class="text-[10px] uppercase tracking-wider text-gold-400">Deluxe Permalam</span>
+                    <p class="text-sm font-bold text-gold-300 mt-1">${formatRupiah(r.deluxeNight)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Standart Per 3 Jam</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.standart3H)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/30">
+                    <span class="text-[10px] uppercase tracking-wider text-gold-400">Deluxe Per 3 Jam</span>
+                    <p class="text-sm font-bold text-gold-300 mt-1">${formatRupiah(r.deluxe3H)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-emerald-500/30">
+                    <span class="text-[10px] uppercase tracking-wider text-emerald-400">Aula Lantai 6</span>
+                    <p class="text-sm font-bold text-emerald-300 mt-1">${formatRupiah(r.aulaOnce)} <span class="text-[10px] font-normal">/ pakai</span></p>
+                </div>
+            `;
+
+            // Render Tabel Tamu Aktif
+            const tbody = document.getElementById('dashboard-active-guests');
+            if (!activeGuests.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-xs">Belum ada tamu yang sedang menginap saat ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = activeGuests.map(g => {
+                const fin = getGuestFinancials(g);
+                return `
+                    <tr class="hover:bg-navy-900/50 transition">
+                        <td class="py-3.5 px-4 font-bold text-gold-400">${g.roomNumber} <span class="text-[11px] font-normal text-slate-400">(${g.roomType})</span></td>
+                        <td class="py-3.5 px-4 font-medium text-white">${g.name}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-300">${g.packageLabel}<br><span class="text-amber-300">Out: ${formatIndoDate(g.checkoutDate)} ${g.checkoutTime} WIB</span></td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <p class="font-bold text-white">${formatRupiah(fin.grandTotal)}</p>
+                            ${fin.fnbTotal > 0 ? `<span class="text-[10px] text-sky-400">+ F&B ${formatRupiah(fin.fnbTotal)}</span>` : `<span class="text-[10px] text-slate-500">Tanpa F&B</span>`}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${fin.isPaidOff
+                                ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">LUNAS</span>`
+                                : `<div class="text-xs"><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">DEPOSIT / BELUM LUNAS</span><p class="text-amber-400 font-bold mt-1">Sisa: ${formatRupiah(fin.remainingBalance)}</p></div>`
+                            }
+                        </td>
+                        <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <button onclick="openFnbModal('${g.id}')" title="Tambah Makanan / Minuman" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
+                                + F&B
+                            </button>
+                            <button onclick="openInvoiceModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-gold-400 border border-gold-500/30 text-xs font-semibold transition">
+                                Faktur
+                            </button>
+                            <button onclick="openCheckoutModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+                                Check-Out
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== 2. CHECK-IN, DEPOSIT & CHECK-OUT ====================
+        function prepareCheckinView() {
+            const roomSelect = document.getElementById('ci-room-select');
+            const availableRooms = appState.rooms.filter(r => r.status === 'Available');
+
+            roomSelect.innerHTML = availableRooms.map(r => {
+                const label = r.type === 'Aula'
+                    ? `AULA LANTAI 6 — Sekali Pakai (${formatRupiah(appState.rates.aulaOnce)})`
+                    : `Kamar ${r.number} (Lt. ${r.floor}) — ${r.type} (${formatRupiah(r.type === 'Deluxe' ? appState.rates.deluxeNight : appState.rates.standartNight)}/mlm)`;
+                return `<option value="${r.id}">${label}</option>`;
+            }).join('');
+
+            document.getElementById('checkout-policy-rate').textContent = `${formatRupiah(appState.rates.overtimePerHour)} / jam`;
+            toggleDepositFields();
+            updateCheckinCalculator();
+            renderCheckoutActiveList();
+        }
+
+        function toggleDepositFields() {
+            const scheme = document.getElementById('ci-payment-scheme').value;
+            const depositWrapper = document.getElementById('ci-deposit-wrapper');
+            if (scheme === 'deposit') {
+                depositWrapper.classList.remove('hidden');
+                recalcDepositRemaining();
+            } else {
+                depositWrapper.classList.add('hidden');
+            }
+        }
+
+        function updateCheckinCalculator() {
+            const roomId = document.getElementById('ci-room-select').value;
+            const room = appState.rooms.find(r => r.id === roomId);
+            const pkgSelect = document.getElementById('ci-package');
+            const durationWrapper = document.getElementById('ci-duration-wrapper');
+            const durationLabel = document.getElementById('ci-duration-label');
+            const durationInput = document.getElementById('ci-duration');
+            const ciDateStr = document.getElementById('ci-date').value || getTodayStr();
+            const ciTimeStr = document.getElementById('ci-time').value || '14:00';
+
+            if (!room) {
+                document.getElementById('ci-preview-total').textContent = 'Rp 0';
+                document.getElementById('ci-preview-total').dataset.raw = '0';
+                return;
+            }
+
+            if (room.type === 'Aula') {
+                pkgSelect.value = 'aula';
+                durationWrapper.classList.add('hidden');
+            } else {
+                if (pkgSelect.value === 'aula') pkgSelect.value = 'permalam';
+                durationWrapper.classList.remove('hidden');
+                durationLabel.textContent = pkgSelect.value === 'permalam' ? 'Jumlah Malam *' : 'Kelipatan 3 Jam *';
+            }
+
+            const pkg = pkgSelect.value;
+            const qty = Math.max(1, parseInt(durationInput.value || '1', 10));
+            const rawDiscount = Math.max(0, parseInt(document.getElementById('ci-discount')?.value || '0', 10));
+            let unitRate = 0;
+            let subtotal = 0;
+            let breakdown = '';
+            let checkoutDateStr = ciDateStr;
+            let checkoutTimeStr = '12:00';
+
+            if (pkg === 'aula') {
+                unitRate = appState.rates.aulaOnce;
+                subtotal = unitRate;
+                breakdown = `Sewa Aula Lantai 6 (1x Acara)`;
+                checkoutTimeStr = '22:00';
+            } else if (pkg === 'permalam') {
+                unitRate = room.type === 'Deluxe' ? appState.rates.deluxeNight : appState.rates.standartNight;
+                subtotal = unitRate * qty;
+                breakdown = `${qty} Malam x ${formatRupiah(unitRate)}`;
+                const d = new Date(ciDateStr);
+                d.setDate(d.getDate() + qty);
+                checkoutDateStr = d.toISOString().split('T')[0];
+                checkoutTimeStr = '12:00';
+            } else if (pkg === 'transit3jam') {
+                unitRate = room.type === 'Deluxe' ? appState.rates.deluxe3H : appState.rates.standart3H;
+                subtotal = unitRate * qty;
+                breakdown = `${qty} Paket (${qty * 3} Jam) x ${formatRupiah(unitRate)}`;
+                const [hh, mm] = ciTimeStr.split(':').map(Number);
+                const startObj = new Date(`${ciDateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`);
+                startObj.setHours(startObj.getHours() + (qty * 3));
+                checkoutDateStr = startObj.toISOString().split('T')[0];
+                checkoutTimeStr = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
+            }
+
+            const appliedDiscount = Math.min(subtotal, rawDiscount);
+            const total = Math.max(0, subtotal - appliedDiscount);
+            if (appliedDiscount > 0) {
+                breakdown += ` • Diskon -${formatRupiah(appliedDiscount)}`;
+            }
+
+            document.getElementById('ci-preview-checkout').textContent = `${formatIndoDate(checkoutDateStr)}, Pukul ${checkoutTimeStr} WIB`;
+            document.getElementById('ci-preview-breakdown').textContent = breakdown;
+            document.getElementById('ci-preview-total').textContent = formatRupiah(total);
+            document.getElementById('ci-preview-total').dataset.raw = String(total);
+
+            recalcDepositRemaining();
+        }
+
+        function recalcDepositRemaining() {
+            const total = parseInt(document.getElementById('ci-preview-total').dataset.raw || '0', 10);
+            const depositVal = Math.max(0, parseInt(document.getElementById('ci-deposit-amount').value || '0', 10));
+            const sisa = Math.max(0, total - depositVal);
+            document.getElementById('ci-deposit-remaining').textContent = formatRupiah(sisa);
+        }
+
+        // Submit Form Check-In (Lunas vs Deposit)
+        document.getElementById('checkin-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const roomId = document.getElementById('ci-room-select').value;
+            const room = appState.rooms.find(r => r.id === roomId);
+            if (!room) {
+                showToast('Pilih kamar atau Aula yang tersedia terlebih dahulu!', 'error');
+                return;
+            }
+
+            const name = document.getElementById('ci-guest-name').value.trim();
+            const identity = document.getElementById('ci-guest-id').value.trim();
+            const pkg = document.getElementById('ci-package').value;
+            const ciDateStr = document.getElementById('ci-date').value;
+            const ciTimeStr = document.getElementById('ci-time').value;
+            const qty = Math.max(1, parseInt(document.getElementById('ci-duration').value || '1', 10));
+            const rawDiscount = Math.max(0, parseInt(document.getElementById('ci-discount')?.value || '0', 10));
+            const scheme = document.getElementById('ci-payment-scheme').value;
+            const paymentMethod = document.getElementById('ci-payment-method').value;
+            const notes = document.getElementById('ci-notes').value.trim();
+
+            let unitRate = 0;
+            let grossAmount = 0;
+            let packageLabel = '';
+            let checkoutDateStr = ciDateStr;
+            let checkoutTimeStr = '12:00';
+
+            if (pkg === 'aula') {
+                unitRate = appState.rates.aulaOnce;
+                grossAmount = unitRate;
+                packageLabel = 'Aula Sekali Pakai';
+                checkoutTimeStr = '22:00';
+            } else if (pkg === 'permalam') {
+                unitRate = room.type === 'Deluxe' ? appState.rates.deluxeNight : appState.rates.standartNight;
+                grossAmount = unitRate * qty;
+                packageLabel = `Permalam (${qty} Malam)`;
+                const d = new Date(ciDateStr);
+                d.setDate(d.getDate() + qty);
+                checkoutDateStr = d.toISOString().split('T')[0];
+                checkoutTimeStr = '12:00';
+            } else {
+                unitRate = room.type === 'Deluxe' ? appState.rates.deluxe3H : appState.rates.standart3H;
+                grossAmount = unitRate * qty;
+                packageLabel = `Transit (${qty * 3} Jam)`;
+                const [hh, mm] = ciTimeStr.split(':').map(Number);
+                const startObj = new Date(`${ciDateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`);
+                startObj.setHours(startObj.getHours() + (qty * 3));
+                checkoutDateStr = startObj.toISOString().split('T')[0];
+                checkoutTimeStr = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
+            }
+
+            const discountAmount = Math.min(grossAmount, rawDiscount);
+            const baseAmount = Math.max(0, grossAmount - discountAmount);
+
+            let depositPaid = baseAmount;
+            if (scheme === 'deposit') {
+                depositPaid = Math.max(0, parseInt(document.getElementById('ci-deposit-amount').value || '0', 10));
+                if (depositPaid <= 0) {
+                    showToast('Masukkan nominal Deposit / DP yang dibayarkan saat Check-In.', 'warning');
+                    return;
+                }
+                if (depositPaid > baseAmount) {
+                    depositPaid = baseAmount;
+                }
+            }
+
+            const newGuestId = `gst-${Date.now()}`;
+            const invoiceNo = `GMH-${new Date().getFullYear()}-${String(appState.guests.length + 1).padStart(3, '0')}`;
+
+            const newGuest = {
+                id: newGuestId,
+                invoiceNo,
+                name,
+                identity,
+                roomId: room.id,
+                roomNumber: room.number,
+                roomType: room.type,
+                packageType: pkg,
+                packageLabel,
+                duration: qty,
+                unitRate,
+                grossAmount,
+                discountAmount,
+                baseAmount,
+                fnbItems: [],
+                overtimeHours: 0,
+                overtimeFee: 0,
+                depositPaid,
+                depositMethod: paymentMethod,
+                checkoutPaid: 0,
+                checkoutMethod: '-',
+                checkinDate: ciDateStr,
+                checkinTime: ciTimeStr,
+                checkoutDate: checkoutDateStr,
+                checkoutTime: checkoutTimeStr,
+                status: 'Checked-In',
+                staffName: appState.currentUser.name,
+                notes
+            };
+
+            room.status = 'Occupied';
+            room.guestId = newGuestId;
+            appState.guests.unshift(newGuest);
+
+            // Catat Pemasukan Kas sesuai nominal yang masuk saat Check-In (Lunas vs Deposit)
+            const isFull = depositPaid >= baseAmount;
+            appState.transactions.unshift({
+                id: `tx-${Date.now()}`,
+                date: ciDateStr,
+                type: 'income',
+                category: isFull ? 'Pelunasan Sewa Kamar' : 'Deposit / DP Kamar',
+                description: isFull
+                    ? `Pelunasan ${room.type === 'Aula' ? 'Aula Lt.6' : 'Kamar ' + room.number} (${packageLabel}) - ${name} [${paymentMethod}]`
+                    : `Deposit Awal ${room.type === 'Aula' ? 'Aula Lt.6' : 'Kamar ' + room.number} (${packageLabel}) - ${name} [${paymentMethod}] (Sisa: ${formatRupiah(baseAmount - depositPaid)})`,
+                amount: depositPaid,
+                staffName: appState.currentUser.name
+            });
+
+            saveState();
+            this.reset();
+            document.getElementById('ci-date').value = getTodayStr();
+            document.getElementById('ci-time').value = '14:00';
+            document.getElementById('ci-discount').value = '0';
+            toggleDepositFields();
+            prepareCheckinView();
+            renderDashboard();
+
+            showToast(`Check-In ${name} (${room.number}) berhasil! (${isFull ? 'Lunas' : 'Deposit ' + formatRupiah(depositPaid)})`, 'success');
+            openInvoiceModal(newGuestId);
+        });
+
+        function renderCheckoutActiveList() {
+            const container = document.getElementById('checkout-active-list');
+            const activeGuests = appState.guests.filter(g => g.status === 'Checked-In');
+
+            if (!activeGuests.length) {
+                container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-2xl">Tidak ada tamu yang sedang menginap saat ini.</div>`;
+                return;
+            }
+
+            container.innerHTML = activeGuests.map(g => {
+                const fin = getGuestFinancials(g);
+                return `
+                    <div class="p-4 rounded-2xl bg-navy-950/90 border border-slate-800 hover:border-gold-500/40 transition space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-gold-400">${g.roomNumber} (${g.roomType})</span>
+                                <h4 class="text-sm font-bold text-white">${g.name}</h4>
+                                <p class="text-[11px] text-slate-400">Batas Out: <span class="text-amber-300 font-semibold">${formatIndoDate(g.checkoutDate)} ${g.checkoutTime} WIB</span></p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-400 block">Total Tagihan</span>
+                                <span class="text-xs font-bold text-white">${formatRupiah(fin.grandTotal)}</span>
+                                <span class="block text-[10px] font-bold mt-0.5 ${fin.isPaidOff ? 'text-emerald-400' : 'text-amber-400'}">
+                                    ${fin.isPaidOff ? 'Lunas' : 'Sisa: ' + formatRupiah(fin.remainingBalance)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                            <button onclick="openFnbModal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
+                                + F&B
+                            </button>
+                            <button onclick="openInvoiceModal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 border border-slate-700 hover:border-gold-500 text-xs text-slate-300 hover:text-gold-400 transition">
+                                Faktur
+                            </button>
+                            <button onclick="openCheckoutModal('${g.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition">
+                                Check-Out & Pelunasan
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== MODAL PESANAN MAKANAN / MINUMAN / LAYANAN (F&B) ====================
+        function openFnbModal(guestId) {
+            const guest = appState.guests.find(g => g.id === guestId);
+            if (!guest) return;
+
+            document.getElementById('fnb-guest-id').value = guest.id;
+            document.getElementById('fnb-guest-subtitle').textContent = `Tamu: ${guest.name} • Unit: ${guest.roomNumber} (${guest.roomType})`;
+            document.getElementById('fnb-item-name').value = '';
+            document.getElementById('fnb-item-qty').value = 1;
+            document.getElementById('fnb-item-price').value = '';
+
+            renderFnbItemsList(guest);
+
+            const modal = document.getElementById('fnb-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFnbModal() {
+            const modal = document.getElementById('fnb-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectQuickFnb(name, price) {
+            document.getElementById('fnb-item-name').value = name;
+            document.getElementById('fnb-item-price').value = price;
+            document.getElementById('fnb-item-qty').focus();
+        }
+
+        function renderFnbItemsList(guest) {
+            const items = guest.fnbItems || [];
+            const totalFnb = items.reduce((s, i) => s + i.subtotal, 0);
+            document.getElementById('fnb-modal-total').textContent = `Total F&B: ${formatRupiah(totalFnb)}`;
+
+            const container = document.getElementById('fnb-items-list');
+            if (!items.length) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 bg-navy-950/60 rounded-xl border border-slate-800/70">Belum ada pesanan makanan/minuman untuk tamu ini.</p>`;
+                return;
+            }
+
+            container.innerHTML = items.map((item, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-navy-900/80 border border-slate-800 text-xs">
+                    <div>
+                        <p class="font-semibold text-white">${item.name} <span class="text-gold-400 font-bold">(${item.qty}x @ ${formatRupiah(item.price)})</span></p>
+                        <p class="text-[11px] text-slate-400">Jam ${item.time} WIB • Input: ${item.staff}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-sky-400">${formatRupiah(item.subtotal)}</span>
+                        <button type="button" onclick="removeFnbItem('${guest.id}', ${idx})" title="Hapus Item" class="text-rose-400 hover:text-rose-300 px-1.5 py-1">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('fnb-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const guestId = document.getElementById('fnb-guest-id').value;
+            const guest = appState.guests.find(g => g.id === guestId);
+            if (!guest) return;
+
+            const name = document.getElementById('fnb-item-name').value.trim();
+            const qty = Math.max(1, parseInt(document.getElementById('fnb-item-qty').value || '1', 10));
+            const price = Math.max(0, parseInt(document.getElementById('fnb-item-price').value || '0', 10));
+            const subtotal = qty * price;
+
+            if (!guest.fnbItems) guest.fnbItems = [];
+            guest.fnbItems.push({
+                id: `fnb-${Date.now().toString().slice(-5)}`,
+                name,
+                qty,
+                price,
+                subtotal,
+                time: getNowTimeStr(),
+                staff: appState.currentUser.name
+            });
+
+            saveState();
+            renderFnbItemsList(guest);
+            renderDashboard();
+            renderGuestsTable();
+            renderCheckoutActiveList();
+
+            document.getElementById('fnb-item-name').value = '';
+            document.getElementById('fnb-item-qty').value = 1;
+            document.getElementById('fnb-item-price').value = '';
+            showToast(`Pesanan "${name}" (${formatRupiah(subtotal)}) dimasukkan ke tagihan ${guest.name}.`, 'success');
+        });
+
+        function removeFnbItem(guestId, index) {
+            const guest = appState.guests.find(g => g.id === guestId);
+            if (!guest || !guest.fnbItems) return;
+            guest.fnbItems.splice(index, 1);
+            saveState();
+            renderFnbItemsList(guest);
+            renderDashboard();
+            renderGuestsTable();
+            renderCheckoutActiveList();
+            showToast('Item pesanan dihapus dari tagihan.', 'info');
+        }
+
+        // ==================== MODAL CHECK-OUT & PELUNASAN TAGIHAN ====================
+        function openCheckoutModal(guestId) {
+            const g = appState.guests.find(item => item.id === guestId);
+            if (!g) return;
+
+            document.getElementById('co-guest-id').value = g.id;
+            document.getElementById('co-guest-info').textContent = `${g.name} — ${g.roomNumber} (${g.roomType})`;
+            document.getElementById('co-deadline-text').textContent = `${formatIndoDate(g.checkoutDate)}, Pukul ${g.checkoutTime} WIB`;
+            document.getElementById('co-overtime-hours').value = 0;
+            document.getElementById('co-rate-label').textContent = formatRupiah(appState.rates.overtimePerHour);
+
+            updateCheckoutSummary();
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateCheckoutSummary() {
+            const guestId = document.getElementById('co-guest-id').value;
+            const g = appState.guests.find(item => item.id === guestId);
+            if (!g) return;
+
+            const fin = getGuestFinancials(g);
+            const hours = Math.max(0, parseInt(document.getElementById('co-overtime-hours').value || '0', 10));
+            const overtimeFee = hours * appState.rates.overtimePerHour;
+            const grandTotal = g.baseAmount + fin.fnbTotal + overtimeFee;
+            const remainingDue = Math.max(0, grandTotal - fin.depositPaid);
+
+            document.getElementById('co-base-fee').textContent = formatRupiah(g.baseAmount);
+            document.getElementById('co-fnb-count').textContent = fin.fnbItems.length;
+            document.getElementById('co-fnb-fee').textContent = formatRupiah(fin.fnbTotal);
+            document.getElementById('co-overtime-fee').textContent = formatRupiah(overtimeFee);
+            document.getElementById('co-grand-total').textContent = formatRupiah(grandTotal);
+            document.getElementById('co-deposit-paid').textContent = `- ${formatRupiah(fin.depositPaid)}`;
+            document.getElementById('co-remaining-due').textContent = formatRupiah(remainingDue);
+
+            document.getElementById('co-pay-amount').value = remainingDue;
+            updateCheckoutChange();
+        }
+
+        function updateCheckoutChange() {
+            const guestId = document.getElementById('co-guest-id').value;
+            const g = appState.guests.find(item => item.id === guestId);
+            if (!g) return;
+
+            const fin = getGuestFinancials(g);
+            const hours = Math.max(0, parseInt(document.getElementById('co-overtime-hours').value || '0', 10));
+            const overtimeFee = hours * appState.rates.overtimePerHour;
+            const grandTotal = g.baseAmount + fin.fnbTotal + overtimeFee;
+            const remainingDue = Math.max(0, grandTotal - fin.depositPaid);
+            const paidNow = Math.max(0, parseInt(document.getElementById('co-pay-amount').value || '0', 10));
+
+            const label = document.getElementById('co-change-label');
+            if (remainingDue === 0) {
+                label.textContent = 'Sudah Lunas Saat Check-In (Rp 0)';
+                label.className = 'font-bold text-emerald-400';
+            } else if (paidNow < remainingDue) {
+                label.textContent = `Kurang Bayar: ${formatRupiah(remainingDue - paidNow)}`;
+                label.className = 'font-bold text-rose-400';
+            } else if (paidNow === remainingDue) {
+                label.textContent = 'Pas (Lunas)';
+                label.className = 'font-bold text-emerald-400';
+            } else {
+                label.textContent = `Kembalian Tunai: ${formatRupiah(paidNow - remainingDue)}`;
+                label.className = 'font-bold text-gold-400';
+            }
+        }
+
+        document.getElementById('checkout-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const guestId = document.getElementById('co-guest-id').value;
+            const g = appState.guests.find(item => item.id === guestId);
+            if (!g) return;
+
+            const fin = getGuestFinancials(g);
+            const hours = Math.max(0, parseInt(document.getElementById('co-overtime-hours').value || '0', 10));
+            const overtimeFee = hours * appState.rates.overtimePerHour;
+            const grandTotal = g.baseAmount + fin.fnbTotal + overtimeFee;
+            const remainingDue = Math.max(0, grandTotal - fin.depositPaid);
+            const paidNow = Math.max(0, parseInt(document.getElementById('co-pay-amount').value || '0', 10));
+            const payMethod = document.getElementById('co-pay-method').value;
+
+            if (paidNow < remainingDue) {
+                showToast(`Pembayaran pelunasan kurang ${formatRupiah(remainingDue - paidNow)}! Harap lunasi seluruh sisa tagihan.`, 'error');
+                return;
+            }
+
+            g.overtimeHours = hours;
+            g.overtimeFee = overtimeFee;
+            g.checkoutPaid = remainingDue;
+            g.checkoutMethod = remainingDue > 0 ? payMethod : 'Lunas Awal';
+            g.status = 'Checked-Out';
+
+            if (remainingDue > 0) {
+                const detailParts = [];
+                if (g.baseAmount > fin.depositPaid) detailParts.push('Sisa Kamar');
+                if (fin.fnbTotal > 0) detailParts.push(`F&B ${formatRupiah(fin.fnbTotal)}`);
+                if (overtimeFee > 0) detailParts.push(`Overtime ${hours} Jam`);
+
+                appState.transactions.unshift({
+                    id: `tx-${Date.now()}`,
+                    date: getTodayStr(),
+                    type: 'income',
+                    category: 'Pelunasan Check-Out',
+                    description: `Pelunasan Check-Out ${g.roomNumber} (${detailParts.join(' + ')}) - ${g.name} [${payMethod}]`,
+                    amount: remainingDue,
+                    staffName: appState.currentUser.name
+                });
+            }
+
+            const room = appState.rooms.find(r => r.id === g.roomId);
+            if (room) {
+                room.status = 'Cleaning';
+                room.guestId = null;
+            }
+
+            saveState();
+            closeCheckoutModal();
+            renderCheckoutActiveList();
+            renderDashboard();
+            renderRoomsGrid();
+            renderGuestsTable();
+
+            showToast(`Check-Out ${g.name} Lunas & Selesai! Status ${g.roomNumber} menjadi Dibersihkan.`, 'success');
+            openInvoiceModal(g.id);
+        });
+
+        // ==================== 3. MANAJEMEN 41 KAMAR & AULA ====================
+        function setRoomFloorFilter(floor) {
+            appState.selectedFloor = floor;
+            document.querySelectorAll('.floor-filter-btn').forEach(btn => {
+                if (btn.dataset.floor === floor) {
+                    btn.className = 'floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-500 text-obsidian transition';
+                } else {
+                    btn.className = 'floor-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-navy-900 text-slate-300 hover:bg-navy-800 transition';
+                }
+            });
+            renderRoomsGrid();
+        }
+
+        function renderRoomsGrid() {
+            const typeFilter = document.getElementById('room-type-filter').value;
+            const statusFilter = document.getElementById('room-status-filter').value;
+            const floorFilter = appState.selectedFloor;
+
+            const filtered = appState.rooms.filter(r => {
+                if (floorFilter !== 'ALL' && r.floor !== floorFilter) return false;
+                if (typeFilter !== 'ALL' && r.type !== typeFilter) return false;
+                if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+                return true;
+            });
+
+            const grid = document.getElementById('rooms-grid');
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full luxury-glass rounded-2xl p-10 text-center text-sm text-slate-400">Tidak ada kamar yang cocok dengan filter yang dipilih.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(r => {
+                const guest = r.guestId ? appState.guests.find(g => g.id === r.guestId) : null;
+                let statusBadge = '';
+                let cardBorder = 'border-slate-800';
+                let actionBtn = '';
+
+                if (r.status === 'Available') {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase">Tersedia</span>`;
+                    cardBorder = 'border-emerald-500/20';
+                    actionBtn = `<button onclick="quickSelectRoomForCheckin('${r.id}')" class="w-full py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">Check-In Unit Ini</button>`;
+                } else if (r.status === 'Occupied') {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase">Terisi</span>`;
+                    cardBorder = 'border-rose-500/30';
+                    actionBtn = `
+                        <div class="flex gap-1.5">
+                            <button onclick="openFnbModal('${guest?.id}')" class="px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold hover:bg-sky-500/25 transition">+F&B</button>
+                            <button onclick="openInvoiceModal('${guest?.id}')" class="flex-1 py-2 rounded-xl bg-navy-900 border border-slate-700 text-gold-400 text-xs font-semibold hover:border-gold-500 transition">Faktur</button>
+                            <button onclick="openCheckoutModal('${guest?.id}')" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-semibold hover:bg-rose-500/30 transition">Out</button>
+                        </div>
+                    `;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase">Dibersihkan</span>`;
+                    cardBorder = 'border-amber-500/30';
+                    actionBtn = `<button onclick="markRoomClean('${r.id}')" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition"><i class="fa-solid fa-sparkles mr-1"></i> Selesai Dibersihkan</button>`;
+                }
+
+                const rateText = r.type === 'Aula'
+                    ? `${formatRupiah(appState.rates.aulaOnce)} / sekali pakai`
+                    : r.type === 'Deluxe'
+                        ? `${formatRupiah(appState.rates.deluxeNight)} / malam`
+                        : `${formatRupiah(appState.rates.standartNight)} / malam`;
+
+                const typeBadgeColor = r.type === 'Deluxe' ? 'text-gold-400' : (r.type === 'Aula' ? 'text-purple-400' : 'text-sky-400');
+
+                return `
+                    <div class="luxury-glass luxury-card-hover rounded-2xl p-5 border ${cardBorder} flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-widest text-slate-400">Lantai ${r.floor}</span>
+                                    <h4 class="font-display text-xl font-bold text-white mt-0.5">${r.type === 'Aula' ? 'AULA LT. 6' : 'Kamar ' + r.number}</h4>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-xs font-semibold ${typeBadgeColor} mt-1">${r.type === 'Aula' ? 'Ballroom / Aula Acara' : 'Tipe ' + r.type}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">${rateText}</p>
+                            ${guest ? `<div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-300 truncate"><i class="fa-solid fa-user text-gold-400 mr-1.5"></i>${guest.name}</div>` : ''}
+                        </div>
+                        <div>${actionBtn}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function quickSelectRoomForCheckin(roomId) {
+            navigateTo('checkin');
+            document.getElementById('ci-room-select').value = roomId;
+            updateCheckinCalculator();
+        }
+
+        function markRoomClean(roomId) {
+            const room = appState.rooms.find(r => r.id === roomId);
+            if (!room) return;
+            room.status = 'Available';
+            saveState();
+            renderRoomsGrid();
+            renderDashboard();
+            showToast(`${room.type === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + room.number} siap menerima tamu kembali.`, 'success');
+        }
+
+        // ==================== 4. BUKU TAMU & MODAL CETAK FAKTUR ====================
+        function renderGuestsTable() {
+            const keyword = document.getElementById('guest-search-input').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('guest-status-filter').value;
+
+            const filtered = appState.guests.filter(g => {
+                if (statusFilter !== 'ALL' && g.status !== statusFilter) return false;
+                if (keyword) {
+                    const match = g.name.toLowerCase().includes(keyword) ||
+                        g.roomNumber.toLowerCase().includes(keyword) ||
+                        g.invoiceNo.toLowerCase().includes(keyword);
+                    if (!match) return false;
+                }
+                return true;
+            });
+
+            const tbody = document.getElementById('guests-table-body');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">Tidak ada data tamu yang ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(g => {
+                const fin = getGuestFinancials(g);
+                const isStaying = g.status === 'Checked-In';
+
+                return `
+                    <tr class="hover:bg-navy-900/50 transition">
+                        <td class="py-3.5 px-4">
+                            <span class="font-bold text-gold-400 text-xs">${g.invoiceNo}</span>
+                            <p class="font-semibold text-white mt-0.5">${g.name}</p>
+                            <p class="text-[11px] text-slate-400">${g.identity}</p>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <p class="font-bold text-slate-200">${g.roomType === 'Aula' ? 'AULA LT. 6' : 'Kamar ' + g.roomNumber} (${g.roomType})</p>
+                            <p class="text-slate-300 mt-0.5">In: ${formatIndoDate(g.checkinDate)} (${g.checkinTime})</p>
+                            <p class="text-amber-300">Out: ${formatIndoDate(g.checkoutDate)} (${g.checkoutTime})</p>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs space-y-1">
+                            <div class="flex justify-between gap-3">
+                                <span class="text-slate-400">Sewa Unit:</span>
+                                <span class="text-slate-200 font-medium">${formatRupiah(g.baseAmount)}</span>
+                            </div>
+                            ${(g.discountAmount || 0) > 0 ? `
+                            <div class="flex justify-between gap-3">
+                                <span class="text-slate-400">Diskon Kamar:</span>
+                                <span class="text-emerald-400 font-medium">- ${formatRupiah(g.discountAmount)}</span>
+                            </div>` : ''}
+                            <div class="flex justify-between gap-3">
+                                <span class="text-slate-400">F&B / Layanan (${fin.fnbItems.length}):</span>
+                                <span class="text-sky-400 font-medium">${formatRupiah(fin.fnbTotal)}</span>
+                            </div>
+                            ${fin.overtimeFee > 0 ? `
+                            <div class="flex justify-between gap-3">
+                                <span class="text-slate-400">Denda Overtime:</span>
+                                <span class="text-rose-400 font-medium">${formatRupiah(fin.overtimeFee)}</span>
+                            </div>` : ''}
+                            <div class="flex justify-between gap-3 pt-1 border-t border-slate-800 font-bold">
+                                <span class="text-slate-300">Total Tagihan:</span>
+                                <span class="text-white">${formatRupiah(fin.grandTotal)}</span>
+                            </div>
+                            <div class="flex justify-between gap-3 text-emerald-400">
+                                <span>Sudah Dibayar:</span>
+                                <span class="font-semibold">${formatRupiah(fin.totalPaid)}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold mb-1.5 ${isStaying ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-slate-700/40 text-slate-300'}">
+                                ${isStaying ? 'Menginap' : 'Selesai'}
+                            </span>
+                            ${fin.isPaidOff ? `
+                                <p class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>LUNAS</p>
+                            ` : `
+                                <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                                    <span class="block text-[10px] uppercase text-amber-300 font-bold">Sisa Tagihan:</span>
+                                    <span class="text-xs font-bold text-amber-400">${formatRupiah(fin.remainingBalance)}</span>
+                                </div>
+                            `}
+                        </td>
+                        <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            ${isStaying ? `
+                                <button onclick="openFnbModal('${g.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
+                                    + F&B
+                                </button>
+                            ` : ''}
+                            <button onclick="openInvoiceModal('${g.id}')"
+                                class="px-3 py-1.5 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs shadow-gold-glow hover:brightness-110 transition">
+                                <i class="fa-solid fa-file-invoice mr-1"></i> Faktur
+                            </button>
+                            ${isStaying ? `
+                                <button onclick="openCheckoutModal('${g.id}')"
+                                    class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold hover:bg-rose-500/30 transition">
+                                    Check-Out
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Buka Modal Faktur Resmi Hotel
+        function openInvoiceModal(guestId) {
+            const g = appState.guests.find(item => item.id === guestId);
+            if (!g) return;
+
+            const fin = getGuestFinancials(g);
+
+            document.getElementById('inv-number').textContent = `NO. FAKTUR: ${g.invoiceNo}`;
+            document.getElementById('inv-date').textContent = `Tanggal Cetak: ${formatIndoDate(getTodayStr())}`;
+            document.getElementById('inv-guest-name').textContent = g.name;
+            document.getElementById('inv-guest-detail').textContent = `Identitas / Kontak: ${g.identity}`;
+            document.getElementById('inv-room-info').textContent = g.roomType === 'Aula'
+                ? 'AULA LANTAI 6 — Paket Acara Sekali Pakai'
+                : `Kamar ${g.roomNumber} — Tipe ${g.roomType}`;
+            document.getElementById('inv-checkin-info').textContent = `Check-In: ${formatIndoDate(g.checkinDate)}, Pukul ${g.checkinTime} WIB`;
+            document.getElementById('inv-checkout-info').textContent = `Batas Check-Out: ${formatIndoDate(g.checkoutDate)}, Pukul ${g.checkoutTime} WIB`;
+
+            // Rincian Baris Item Faktur
+            const grossUnitAmount = g.grossAmount !== undefined ? g.grossAmount : (g.baseAmount + (g.discountAmount || 0));
+            let itemsHtml = `
+                <tr>
+                    <td class="py-3 px-4 font-medium text-slate-900">${g.packageLabel} — ${g.roomType === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + g.roomNumber}</td>
+                    <td class="py-3 px-4 text-center text-slate-700">${g.packageType === 'transit3jam' ? (g.duration * 3) + ' Jam' : (g.roomType === 'Aula' ? '1 Acara' : g.duration + ' Malam')}</td>
+                    <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(g.unitRate)}</td>
+                    <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(grossUnitAmount)}</td>
+                </tr>
+            `;
+
+            if ((g.discountAmount || 0) > 0) {
+                itemsHtml += `
+                    <tr>
+                        <td class="py-3 px-4 font-medium text-emerald-700">Diskon / Potongan Harga Sewa Unit</td>
+                        <td class="py-3 px-4 text-center text-slate-700">-</td>
+                        <td class="py-3 px-4 text-right text-emerald-700">- ${formatRupiah(g.discountAmount)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-emerald-700">- ${formatRupiah(g.discountAmount)}</td>
+                    </tr>
+                `;
+            }
+
+            fin.fnbItems.forEach(item => {
+                itemsHtml += `
+                    <tr>
+                        <td class="py-3 px-4 text-slate-800">
+                            <span class="font-medium">${item.name}</span>
+                            <span class="block text-[11px] text-slate-500">Room Service / F&B (${item.time} WIB)</span>
+                        </td>
+                        <td class="py-3 px-4 text-center text-slate-700">${item.qty}x</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(item.price)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(item.subtotal)}</td>
+                    </tr>
+                `;
+            });
+
+            if (g.overtimeHours > 0 && g.overtimeFee > 0) {
+                const perHourRate = Math.round(g.overtimeFee / g.overtimeHours);
+                itemsHtml += `
+                    <tr>
+                        <td class="py-3 px-4 font-medium text-rose-700">Biaya Keterlambatan Check-Out (Overtime)</td>
+                        <td class="py-3 px-4 text-center text-slate-700">${g.overtimeHours} Jam</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(perHourRate)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-rose-700">${formatRupiah(g.overtimeFee)}</td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('inv-items-body').innerHTML = itemsHtml;
+            document.getElementById('inv-grand-total').textContent = formatRupiah(fin.grandTotal);
+            document.getElementById('inv-deposit-paid').textContent = `- ${formatRupiah(fin.depositPaid)}`;
+
+            const coRow = document.getElementById('inv-checkout-paid-row');
+            if (fin.checkoutPaid > 0) {
+                coRow.classList.remove('hidden');
+                document.getElementById('inv-checkout-paid').textContent = `- ${formatRupiah(fin.checkoutPaid)}`;
+            } else {
+                coRow.classList.add('hidden');
+            }
+
+            const balLabel = document.getElementById('inv-balance-label');
+            const balValue = document.getElementById('inv-balance-value');
+            if (fin.isPaidOff) {
+                balLabel.textContent = 'STATUS PEMBAYARAN:';
+                balValue.textContent = 'LUNAS (Rp 0)';
+                balValue.className = 'text-emerald-700 font-extrabold';
+            } else {
+                balLabel.textContent = 'SISA TAGIHAN:';
+                balValue.textContent = formatRupiah(fin.remainingBalance);
+                balValue.className = 'text-amber-700 font-extrabold';
+            }
+
+            document.getElementById('inv-payment-notes').innerHTML = `
+                • Pembayaran Awal / Deposit: <strong>${formatRupiah(fin.depositPaid)}</strong> (${g.depositMethod || 'Tunai'})<br>
+                ${fin.checkoutPaid > 0 ? `• Pelunasan Check-Out: <strong>${formatRupiah(fin.checkoutPaid)}</strong> (${g.checkoutMethod})<br>` : ''}
+                ${g.notes ? `• Catatan: ${g.notes}` : ''}
+            `;
+
+            document.getElementById('inv-receptionist-sign').textContent = appState.currentUser ? appState.currentUser.name : g.staffName;
+
+            const modal = document.getElementById('invoice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInvoiceModal() {
+            const modal = document.getElementById('invoice-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('printing-invoice');
+        }
+
+        function triggerPrintInvoice() {
+            document.body.classList.add('printing-invoice');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-invoice');
+            }, 500);
+        }
+
+        // ==================== 5. KAS HARIAN & PENGELUARAN ====================
+        function updateTxCategories() {
+            const type = document.getElementById('tx-type').value;
+            const catSelect = document.getElementById('tx-category');
+            if (type === 'expense') {
+                catSelect.innerHTML = `
+                    <option value="Housekeeping & Amenities">Housekeeping & Amenities</option>
+                    <option value="Listrik, Air & Internet">Listrik, Air & Internet</option>
+                    <option value="Konsumsi & Dapur Hotel">Konsumsi & Dapur Hotel</option>
+                    <option value="Pemeliharaan & Perbaikan">Pemeliharaan & Perbaikan</option>
+                    <option value="Gaji & Operasional Shift">Gaji & Operasional Shift</option>
+                `;
+            } else {
+                catSelect.innerHTML = `
+                    <option value="Restoran & Room Service">Restoran & Room Service</option>
+                    <option value="Layanan Laundry Tamu">Layanan Laundry Tamu</option>
+                    <option value="Extra Bed & Fasilitas">Extra Bed & Fasilitas</option>
+                    <option value="Pemasukan Lain-lain">Pemasukan Lain-lain</option>
+                `;
+            }
+        }
+
+        document.getElementById('cashier-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const type = document.getElementById('tx-type').value;
+            const category = document.getElementById('tx-category').value;
+            const amount = parseInt(document.getElementById('tx-amount').value || '0', 10);
+            const date = document.getElementById('tx-date').value;
+            const description = document.getElementById('tx-desc').value.trim();
+
+            if (amount <= 0) {
+                showToast('Nominal transaksi harus lebih dari Rp 0', 'error');
+                return;
+            }
+
+            appState.transactions.unshift({
+                id: `tx-${Date.now()}`,
+                date,
+                type,
+                category,
+                description,
+                amount,
+                staffName: appState.currentUser.name
+            });
+
+            saveState();
+            this.reset();
+            document.getElementById('tx-date').value = getTodayStr();
+            updateTxCategories();
+            renderCashierTable();
+            renderDashboard();
+            showToast('Transaksi kas berhasil dicatat ke buku harian.', 'success');
+        });
+
+        function renderCashierTable() {
+            const tbody = document.getElementById('cashier-table-body');
+            if (!appState.transactions.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">Belum ada mutasi transaksi kas.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appState.transactions.map(tx => {
+                const isIncome = tx.type === 'income';
+                return `
+                    <tr class="hover:bg-navy-900/50 transition">
+                        <td class="py-3 px-4 text-xs text-slate-300 whitespace-nowrap">${formatIndoDate(tx.date)}</td>
+                        <td class="py-3 px-4 text-xs text-white font-medium">${tx.description}</td>
+                        <td class="py-3 px-4 text-xs text-slate-400">${tx.category}</td>
+                        <td class="py-3 px-4 text-xs text-gold-300">${tx.staffName}</td>
+                        <td class="py-3 px-4 text-right font-bold text-xs whitespace-nowrap ${isIncome ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${isIncome ? '+' : '-'} ${formatRupiah(tx.amount)}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== 6. LAPORAN KEUANGAN EKSEKUTIF (KHUSUS MANAGER) ====================
+        function renderFinancialReport() {
+            if (appState.currentUser?.role !== 'manager') return;
+
+            const startDate = document.getElementById('rep-start-date').value;
+            const endDate = document.getElementById('rep-end-date').value;
+            const typeFilter = document.getElementById('rep-type-filter').value;
+
+            const filtered = appState.transactions.filter(tx => {
+                if (startDate && tx.date < startDate) return false;
+                if (endDate && tx.date > endDate) return false;
+                if (typeFilter !== 'ALL' && tx.type !== typeFilter) return false;
+                return true;
+            });
+
+            const totalIncome = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const totalExpense = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            const netProfit = totalIncome - totalExpense;
+            const margin = totalIncome > 0 ? ((netProfit / totalIncome) * 100).toFixed(1) : 0;
+
+            document.getElementById('rep-total-income').textContent = formatRupiah(totalIncome);
+            document.getElementById('rep-total-expense').textContent = formatRupiah(totalExpense);
+            document.getElementById('rep-net-profit').textContent = formatRupiah(netProfit);
+            document.getElementById('rep-profit-margin').textContent = `Margin Keuntungan Bersih: ${margin}%`;
+
+            const tbody = document.getElementById('report-table-body');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-xs">Tidak ada transaksi pada rentang tanggal ini.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(tx => {
+                    const isInc = tx.type === 'income';
+                    return `
+                        <tr class="hover:bg-navy-900/50">
+                            <td class="py-3 px-4 text-xs text-slate-300">${formatIndoDate(tx.date)}</td>
+                            <td class="py-3 px-4 text-xs">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${isInc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                                    ${isInc ? 'Pemasukan' : 'Pengeluaran'}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-xs text-slate-300">${tx.category}</td>
+                            <td class="py-3 px-4 text-xs text-white">${tx.description}</td>
+                            <td class="py-3 px-4 text-xs text-gold-300">${tx.staffName}</td>
+                            <td class="py-3 px-4 text-right text-xs font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${isInc ? '+' : '-'} ${formatRupiah(tx.amount)}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderReportCharts(filtered);
+        }
+
+        function renderReportCharts(transactions) {
+            const dateMap = {};
+            transactions.forEach(t => {
+                if (!dateMap[t.date]) dateMap[t.date] = { income: 0, expense: 0 };
+                dateMap[t.date][t.type] += t.amount;
+            });
+            const labels = Object.keys(dateMap).sort();
+            const incomeSeries = labels.map(d => dateMap[d].income);
+            const expenseSeries = labels.map(d => dateMap[d].expense);
+
+            const ctx1 = document.getElementById('cashflowChart').getContext('2d');
+            if (cashflowChartInstance) cashflowChartInstance.destroy();
+            cashflowChartInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(formatIndoDate),
+                    datasets: [
+                        { label: 'Pemasukan (Rp)', data: incomeSeries, backgroundColor: '#10b981', borderRadius: 6 },
+                        { label: 'Pengeluaran (Rp)', data: expenseSeries, backgroundColor: '#f43f5e', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+                    }
+                }
+            });
+
+            const catMap = {};
+            transactions.filter(t => t.type === 'income').forEach(t => {
+                catMap[t.category] = (catMap[t.category] || 0) + t.amount;
+            });
+            const pieLabels = Object.keys(catMap);
+            const pieValues = Object.values(catMap);
+
+            const ctx2 = document.getElementById('revenuePieChart').getContext('2d');
+            if (revenuePieChartInstance) revenuePieChartInstance.destroy();
+            revenuePieChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: pieLabels.length ? pieLabels : ['Belum Ada Pemasukan'],
+                    datasets: [{
+                        data: pieValues.length ? pieValues : [1],
+                        backgroundColor: ['#D4AF37', '#10b981', '#38bdf8', '#a855f7', '#f43f5e'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function printFinancialReport() {
+            document.body.classList.remove('printing-invoice');
+            window.print();
+        }
+
+        // ==================== 7. PENGATURAN TARIF & AKUN SHIFT (KHUSUS MANAGER) ====================
+        function renderSettingsView() {
+            if (appState.currentUser?.role !== 'manager') return;
+
+            const r = appState.rates;
+            document.getElementById('set-rate-standart-night').value = r.standartNight;
+            document.getElementById('set-rate-deluxe-night').value = r.deluxeNight;
+            document.getElementById('set-rate-standart-3h').value = r.standart3H;
+            document.getElementById('set-rate-deluxe-3h').value = r.deluxe3H;
+            document.getElementById('set-rate-aula').value = r.aulaOnce;
+            document.getElementById('set-rate-overtime').value = r.overtimePerHour;
+
+            renderStaffListTable();
+        }
+
+        document.getElementById('rates-settings-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (appState.currentUser?.role !== 'manager') return;
+
+            appState.rates = {
+                standartNight: parseInt(document.getElementById('set-rate-standart-night').value, 10),
+                deluxeNight: parseInt(document.getElementById('set-rate-deluxe-night').value, 10),
+                standart3H: parseInt(document.getElementById('set-rate-standart-3h').value, 10),
+                deluxe3H: parseInt(document.getElementById('set-rate-deluxe-3h').value, 10),
+                aulaOnce: parseInt(document.getElementById('set-rate-aula').value, 10),
+                overtimePerHour: parseInt(document.getElementById('set-rate-overtime').value, 10)
+            };
+
+            saveState();
+            renderDashboard();
+            showToast('Tarif kamar, aula, dan denda overtime berhasil diperbarui!', 'success');
+        });
+
+        // Pengelolaan akun resepsionis dilakukan melalui Edge Function.
+        // Service-role key hanya berada di server, tidak pernah ditanam di HTML.
+        async function callReceptionistAdmin(action, payload = {}) {
+            if (appState.currentUser?.role !== 'manager') throw new Error('Hanya Manager yang boleh mengelola akun resepsionis.');
+            const { data, error } = await supabaseClient.functions.invoke('manage-receptionists', {
+                body: { action, ...payload }
+            });
+            if (error) {
+                let detail = error.message || 'Permintaan pengelolaan akun gagal.';
+                try { const ctx = error.context; if (ctx?.json) { const body = await ctx.json(); detail = body.error || body.message || detail; } } catch (_) {}
+                throw new Error(detail);
+            }
+            if (data?.error) throw new Error(data.error);
+            return data;
+        }
+
+        async function refreshReceptionistsFromAuth() {
+            const data = await callReceptionistAdmin('list');
+            appState.receptionists = Array.isArray(data.users) ? data.users : [];
+            renderStaffListTable();
+            return appState.receptionists;
+        }
+
+        document.getElementById('add-staff-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (appState.currentUser?.role !== 'manager') return;
+            const submit = this.querySelector('button[type="submit"]');
+            const name = document.getElementById('new-staff-name').value.trim();
+            const shift = document.getElementById('new-staff-shift').value.trim();
+            const email = document.getElementById('new-staff-email').value.trim().toLowerCase();
+            const phone = document.getElementById('new-staff-phone').value.trim();
+            const password = document.getElementById('new-staff-password').value;
+            submit.disabled = true;
+            try {
+                await callReceptionistAdmin('create', { name, shift, email, phone, password });
+                await refreshReceptionistsFromAuth();
+                this.reset();
+                showToast(`Akun resepsionis ${name} berhasil dibuat.`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Gagal membuat akun: ' + error.message, 'error');
+            } finally { submit.disabled = false; }
+        });
+
+        function renderStaffListTable() {
+            const tbody = document.getElementById('staff-list-body');
+            if (!tbody) return;
+            if (!appState.receptionists.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-5 px-3 text-center text-slate-400">Belum ada akun resepsionis.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = appState.receptionists.map(rec => `
+                <tr class="hover:bg-navy-900/50">
+                    <td class="py-3 px-3"><p class="font-bold text-white">${escapeHtml(rec.name || '-')}</p><p class="text-[11px] text-slate-400">${escapeHtml(rec.shift || 'Front Office')}</p></td>
+                    <td class="py-3 px-3 font-mono text-gold-400">${escapeHtml(rec.email || '-')}</td>
+                    <td class="py-3 px-3 text-xs text-slate-400">${escapeHtml(rec.phone || '-')}</td>
+                    <td class="py-3 px-3 text-right"><div class="inline-flex items-center gap-1.5">
+                        <button onclick="openEditStaffModal('${rec.id}')" title="Edit akun" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                        <button onclick="deleteStaffAccount('${rec.id}')" title="Hapus akun" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>
+                </tr>`).join('');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        function openEditStaffModal(id) {
+            const rec = appState.receptionists.find(r => r.id === id);
+            if (!rec || appState.currentUser?.role !== 'manager') return;
+            document.getElementById('edit-staff-id').value = rec.id;
+            document.getElementById('edit-staff-name').value = rec.name || '';
+            document.getElementById('edit-staff-shift').value = rec.shift || '';
+            document.getElementById('edit-staff-email').value = rec.email || '';
+            document.getElementById('edit-staff-phone').value = rec.phone || '';
+            document.getElementById('edit-staff-password').value = '';
+            const modal = document.getElementById('edit-staff-modal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+
+        function closeEditStaffModal() {
+            const modal = document.getElementById('edit-staff-modal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        document.getElementById('edit-staff-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (appState.currentUser?.role !== 'manager') return;
+            const submit = this.querySelector('button[type="submit"]');
+            const id = document.getElementById('edit-staff-id').value;
+            const payload = {
+                userId: id,
+                name: document.getElementById('edit-staff-name').value.trim(),
+                shift: document.getElementById('edit-staff-shift').value.trim(),
+                email: document.getElementById('edit-staff-email').value.trim().toLowerCase(),
+                phone: document.getElementById('edit-staff-phone').value.trim(),
+                password: document.getElementById('edit-staff-password').value
+            };
+            submit.disabled = true;
+            try {
+                await callReceptionistAdmin('update', payload);
+                await refreshReceptionistsFromAuth();
+                closeEditStaffModal();
+                showToast('Data akun resepsionis berhasil diperbarui.', 'success');
+            } catch (error) {
+                console.error(error); showToast('Gagal memperbarui akun: ' + error.message, 'error');
+            } finally { submit.disabled = false; }
+        });
+
+        async function deleteStaffAccount(id) {
+            if (appState.currentUser?.role !== 'manager') return;
+            const rec = appState.receptionists.find(r => r.id === id);
+            if (!rec || !confirm(`Hapus akun resepsionis ${rec.name || rec.email}? Akun ini tidak dapat login lagi.`)) return;
+            try {
+                await callReceptionistAdmin('delete', { userId: id });
+                await refreshReceptionistsFromAuth();
+                showToast('Akun resepsionis berhasil dihapus.', 'success');
+            } catch (error) {
+                console.error(error); showToast('Gagal menghapus akun: ' + error.message, 'error');
+            }
+        }
+
+        // ==================== JAM REAL-TIME & INISIALISASI ====================
+        function startLiveClock() {
+            function tick() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+                const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                document.getElementById('live-clock').textContent = `${timeStr} WIB`;
+                document.getElementById('live-date').textContent = dateStr;
+            }
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadOrSeedState();
+            renderLoginQuickFill();
+            startLiveClock();
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                if (data?.session?.user) await completeSupabaseLogin(data.session.user);
+            } catch (error) {
+                console.error('Pemulihan sesi Supabase gagal:', error);
+                showToast('Tidak dapat memuat data cloud: ' + error.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>
