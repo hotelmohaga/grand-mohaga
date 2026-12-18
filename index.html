@@ -434,7 +434,7 @@
                                 <i class="fa-solid fa-plus mr-1.5"></i> Registrasi Check-In / Deposit
                             </button>
                         </div>
-                        <div id="dashboard-rate-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div id="dashboard-rate-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <!-- Dirender dinamis -->
                         </div>
                     </div>
@@ -509,7 +509,6 @@
                                         <select id="ci-package" required onchange="updateCheckinCalculator()"
                                             class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                                             <option value="permalam">Permalam (Check-In 14:00 — Out 12:00 WIB)</option>
-                                            <option value="transit3jam">Transit Per 3 Jam (+3 Jam dari Check-In)</option>
                                             <option value="aula">Sewa Aula Sekali Pakai (Lantai 6)</option>
                                         </select>
                                     </div>
@@ -536,6 +535,28 @@
                                         <input type="number" id="ci-discount" min="0" step="1000" value="0" onchange="updateCheckinCalculator()" oninput="updateCheckinCalculator()"
                                             placeholder="0"
                                             class="w-full px-4 py-3 bg-navy-950/90 border border-emerald-500/40 focus:border-emerald-400 rounded-xl text-sm text-emerald-300 font-semibold focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <!-- Tambahan Kapasitas & Early Check-In / Late Check-Out -->
+                                <div id="ci-addons-wrapper" class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-navy-950/75 border border-slate-800">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-sky-300 mb-1.5">Extra Capacity (Orang)</label>
+                                        <input type="number" id="ci-extra-person" min="0" max="20" value="0" onchange="updateCheckinCalculator()" oninput="updateCheckinCalculator()"
+                                            class="w-full px-3.5 py-2.5 bg-navy-900 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                        <span id="ci-extra-person-hint" class="text-[10px] text-slate-400 mt-1 block">Rp 50.000 / orang</span>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300 mb-1.5">Early Check-In (Paket 3 Jam)</label>
+                                        <input type="number" id="ci-early-checkin" min="0" max="8" value="0" onchange="updateCheckinCalculator()" oninput="updateCheckinCalculator()"
+                                            class="w-full px-3.5 py-2.5 bg-navy-900 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                        <span id="ci-early-checkin-hint" class="text-[10px] text-slate-400 mt-1 block">Rp 100.000 / 3 jam</span>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-300 mb-1.5">Late Check-Out (Paket 3 Jam)</label>
+                                        <input type="number" id="ci-late-checkout" min="0" max="8" value="0" onchange="updateCheckinCalculator()" oninput="updateCheckinCalculator()"
+                                            class="w-full px-3.5 py-2.5 bg-navy-900 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                        <span id="ci-late-checkout-hint" class="text-[10px] text-slate-400 mt-1 block">Rp 100.000 / 3 jam</span>
                                     </div>
                                 </div>
 
@@ -643,9 +664,12 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="room-type-filter" onchange="renderRoomsGrid()" class="px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white focus:border-gold-500 focus:outline-none">
-                                <option value="ALL">Semua Tipe (Deluxe, Standart, Aula)</option>
-                                <option value="Deluxe">Deluxe Suite (9 Kamar)</option>
-                                <option value="Standart">Standart Room (32 Kamar)</option>
+                                <option value="ALL">Semua Tipe (41 Kamar & Aula)</option>
+                                <option value="Standart">Standart Room (16 Kamar)</option>
+                                <option value="Standart Twin">Standart Twin Room (8 Kamar)</option>
+                                <option value="Superior">Superior Room (8 Kamar)</option>
+                                <option value="Deluxe">Deluxe Room (4 Kamar)</option>
+                                <option value="Suite">Suite Room (4 Kamar)</option>
                                 <option value="Aula">Aula Lantai 6 (1 Aula)</option>
                             </select>
                             <select id="room-status-filter" onchange="renderRoomsGrid()" class="px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white focus:border-gold-500 focus:outline-none">
@@ -890,25 +914,27 @@
                             </div>
 
                             <form id="rates-settings-form" class="space-y-3.5">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Kamar Standart Permalam (Rp)</label>
-                                    <input type="number" id="set-rate-standart-night" required min="10000" step="5000"
-                                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Kamar Deluxe Permalam (Rp)</label>
-                                    <input type="number" id="set-rate-deluxe-night" required min="10000" step="5000"
-                                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
-                                </div>
-                                <div class="grid grid-cols-2 gap-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Standart Per 3 Jam (Rp)</label>
-                                        <input type="number" id="set-rate-standart-3h" required min="10000" step="5000"
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Standart & Standart Twin / Malam (Rp)</label>
+                                        <input type="number" id="set-rate-standart-night" required min="10000" step="5000"
                                             class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Deluxe Per 3 Jam (Rp)</label>
-                                        <input type="number" id="set-rate-deluxe-3h" required min="10000" step="5000"
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Superior Room / Malam (Rp)</label>
+                                        <input type="number" id="set-rate-superior-night" required min="10000" step="5000"
+                                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Deluxe Room / Malam (Rp)</label>
+                                        <input type="number" id="set-rate-deluxe-night" required min="10000" step="5000"
+                                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 mb-1">Suite Room / Malam (Rp)</label>
+                                        <input type="number" id="set-rate-suite-night" required min="10000" step="5000"
                                             class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                                     </div>
                                 </div>
@@ -917,8 +943,25 @@
                                     <input type="number" id="set-rate-aula" required min="50000" step="50000"
                                         class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                                 </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-sky-300 mb-1">Extra Capacity / Org (Rp)</label>
+                                        <input type="number" id="set-rate-extra-person" required min="5000" step="5000"
+                                            class="w-full px-3 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-amber-300 mb-1">Early Check-In / 3 Jam (Rp)</label>
+                                        <input type="number" id="set-rate-early-checkin" required min="10000" step="5000"
+                                            class="w-full px-3 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-amber-300 mb-1">Late Check-Out / 3 Jam (Rp)</label>
+                                        <input type="number" id="set-rate-late-checkout" required min="10000" step="5000"
+                                            class="w-full px-3 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-rose-300 mb-1">Biaya Keterlambatan / Overtime Per Jam (Rp)</label>
+                                    <label class="block text-xs font-semibold text-rose-300 mb-1">Denda Keterlambatan / Overtime Per Jam (Rp)</label>
                                     <input type="number" id="set-rate-overtime" required min="5000" step="5000"
                                         class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                                 </div>
@@ -1013,21 +1056,27 @@
                         </form>
                     </div>
 
-                    <!-- RESET DATA OPERASIONAL & KEUANGAN KHUSUS MANAGER -->
-                    <div class="luxury-glass rounded-2xl p-6 max-w-2xl border border-rose-500/30">
-                        <div class="flex items-center gap-3 mb-4">
-                            <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
-                                <i class="fa-solid fa-trash-can"></i>
+                    <!-- RESET DATA TAMU & KEUANGAN (KHUSUS MANAGER) -->
+                    <div class="luxury-glass rounded-2xl p-6 border border-rose-500/30 max-w-3xl">
+                        <div class="flex items-start gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                                <i class="fa-solid fa-rotate-left"></i>
                             </div>
                             <div>
-                                <h3 class="font-serif text-lg font-bold text-white">Reset Data Tamu & Keuangan</h3>
-                                <p class="text-xs text-slate-400">Khusus Manager. Penghapusan permanen setelah disimpan ke Supabase.</p>
+                                <h3 class="font-serif text-lg font-bold text-rose-300">Reset Data Tamu & Keuangan</h3>
+                                <p class="text-xs text-slate-400 mt-1">Fitur khusus Manager untuk memulai pencatatan operasional dari awal.</p>
                             </div>
                         </div>
-                        <p class="text-xs text-slate-300 leading-relaxed mb-4">Tindakan ini menghapus seluruh data tamu dan semua transaksi pemasukan/pengeluaran, lalu mengubah status seluruh kamar dan Aula menjadi Tersedia. Daftar kamar, tarif, akun Manager, dan akun resepsionis tetap dipertahankan.</p>
-                        <button id="reset-hotel-data-button" type="button" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition">
-                            <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Semua Data Tamu & Keuangan
+                        <div class="rounded-xl bg-navy-950/80 border border-slate-800 p-4 mb-4 text-xs text-slate-300 space-y-2">
+                            <p><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Menghapus seluruh riwayat dan data tamu.</p>
+                            <p><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Menghapus seluruh catatan pemasukan dan pengeluaran.</p>
+                            <p><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Mengubah seluruh kamar dan Aula menjadi Available.</p>
+                            <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-2"></i> Mempertahankan daftar kamar, tarif, akun Manager, dan akun Resepsionis.</p>
+                        </div>
+                        <button id="reset-hotel-data-button" type="button" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-trash-can-arrow-up mr-1.5"></i> Reset Data Tamu & Keuangan
                         </button>
+                        <p class="text-[11px] text-slate-500 mt-3">Tindakan ini tidak dapat dibatalkan. Pastikan laporan lama sudah dicetak atau disimpan jika masih diperlukan.</p>
                     </div>
                 </section>
 
@@ -1368,7 +1417,7 @@
 
     <!-- ==================== JAVASCRIPT LOGIKA BISNIS & STATE ==================== -->
     <script>
-        const STORAGE_KEY = 'grand_mohaga_hotel_state_v3';
+        const STORAGE_KEY = 'grand_mohaga_hotel_state_v4';
         const SUPABASE_URL = 'https://bjnhxmxtmlracycgmalf.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eJPeXRpMWMOJzPBKAbCsSA_tTmMCRIW';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -1383,17 +1432,23 @@
             role: 'manager'
         };
 
+        const DEFAULT_RATES = {
+            standartNight: 200000,
+            standartTwinNight: 200000,
+            superiorNight: 250000,
+            deluxeNight: 300000,
+            suiteNight: 450000,
+            aulaOnce: 1000000,
+            extraPerson: 50000,
+            earlyCheckin3H: 100000,
+            lateCheckout3H: 100000,
+            overtimePerHour: 50000
+        };
+
         let appState = {
             currentUser: null,
             selectedFloor: 'ALL',
-            rates: {
-                standartNight: 250000,
-                deluxeNight: 350000,
-                aulaOnce: 1000000,
-                standart3H: 100000,
-                deluxe3H: 200000,
-                overtimePerHour: 50000
-            },
+            rates: { ...DEFAULT_RATES },
             receptionists: [],
             rooms: [],
             guests: [],
@@ -1463,12 +1518,47 @@
             }, 3500);
         }
 
+        // ==================== HELPER KLASIFIKASI & TARIF KAMAR ====================
+        function getRoomTypeByNumber(num) {
+            if (num === 'AULA LT.6') return 'Aula';
+            const deluxeSet = new Set(['200', '300', '400', '500']);
+            const twinSet = new Set(['205', '206', '207', '208', '405', '406', '407', '408']);
+            const superiorSet = new Set(['305', '306', '307', '308', '505', '506', '507', '508']);
+            const suiteSet = new Set(['601', '602', '603', '604']);
+            // 201-204, 301-304, 401-404, 501-504 (serta 600 sebagai Standart)
+            if (deluxeSet.has(num)) return 'Deluxe';
+            if (twinSet.has(num)) return 'Standart Twin';
+            if (superiorSet.has(num)) return 'Superior';
+            if (suiteSet.has(num)) return 'Suite';
+            return 'Standart';
+        }
+
+        function getNightlyRateByType(type) {
+            const r = appState.rates;
+            switch (type) {
+                case 'Standart': return r.standartNight;
+                case 'Standart Twin': return r.standartTwinNight || r.standartNight;
+                case 'Superior': return r.superiorNight;
+                case 'Deluxe': return r.deluxeNight;
+                case 'Suite': return r.suiteNight;
+                case 'Aula': return r.aulaOnce;
+                default: return r.standartNight;
+            }
+        }
+
+        function syncRoomCatalogMetadata(roomsList) {
+            if (!Array.isArray(roomsList)) return buildMasterRooms();
+            return roomsList.map(r => {
+                const updatedType = getRoomTypeByNumber(r.number);
+                return { ...r, type: updatedType };
+            });
+        }
+
         // ==================== PEMBANGKIT DATA MASTER 41 KAMAR + 1 AULA ====================
         function buildMasterRooms() {
-            const deluxeSet = new Set(['200', '300', '400', '500', '600', '601', '602', '603', '604']);
             const rooms = [];
 
-            // Lantai 2, 3, 4, 5 (masing-masing x00 s.d. x08)
+            // Lantai 2, 3, 4, 5 (masing-masing x00 s.d. x08 -> 9 kamar x 4 = 36 kamar)
             ['2', '3', '4', '5'].forEach(floor => {
                 for (let i = 0; i <= 8; i++) {
                     const num = `${floor}0${i}`;
@@ -1476,21 +1566,21 @@
                         id: `rm-${num}`,
                         number: num,
                         floor: floor,
-                        type: deluxeSet.has(num) ? 'Deluxe' : 'Standart',
+                        type: getRoomTypeByNumber(num),
                         status: 'Available',
                         guestId: null
                     });
                 }
             });
 
-            // Lantai 6 (600 s.d. 604 -> Deluxe)
+            // Lantai 6 (600 s.d. 604 -> 5 kamar: 600 Standart, 601-604 Suite)
             for (let i = 0; i <= 4; i++) {
                 const num = `60${i}`;
                 rooms.push({
                     id: `rm-${num}`,
                     number: num,
                     floor: '6',
-                    type: 'Deluxe',
+                    type: getRoomTypeByNumber(num),
                     status: 'Available',
                     guestId: null
                 });
@@ -1519,48 +1609,47 @@
             };
         }
 
+        function normalizeRates(loadedRates) {
+            return {
+                ...DEFAULT_RATES,
+                ...(loadedRates || {}),
+                standartNight: loadedRates?.standartNight ?? DEFAULT_RATES.standartNight,
+                standartTwinNight: loadedRates?.standartTwinNight ?? loadedRates?.standartNight ?? DEFAULT_RATES.standartTwinNight,
+                superiorNight: loadedRates?.superiorNight ?? DEFAULT_RATES.superiorNight,
+                deluxeNight: loadedRates?.deluxeNight ?? DEFAULT_RATES.deluxeNight,
+                suiteNight: loadedRates?.suiteNight ?? DEFAULT_RATES.suiteNight,
+                aulaOnce: loadedRates?.aulaOnce ?? DEFAULT_RATES.aulaOnce,
+                extraPerson: loadedRates?.extraPerson ?? DEFAULT_RATES.extraPerson,
+                earlyCheckin3H: loadedRates?.earlyCheckin3H ?? DEFAULT_RATES.earlyCheckin3H,
+                lateCheckout3H: loadedRates?.lateCheckout3H ?? DEFAULT_RATES.lateCheckout3H,
+                overtimePerHour: loadedRates?.overtimePerHour ?? DEFAULT_RATES.overtimePerHour
+            };
+        }
+
         function applySerializableState(state) {
             if (!state || typeof state !== 'object') return;
-            appState.rates = state.rates || appState.rates;
+            appState.rates = normalizeRates(state.rates);
             appState.receptionists = state.receptionists || appState.receptionists;
-            appState.rooms = Array.isArray(state.rooms) && state.rooms.length === 42 ? state.rooms : buildMasterRooms();
+            appState.rooms = Array.isArray(state.rooms) && state.rooms.length === 42
+                ? syncRoomCatalogMetadata(state.rooms)
+                : buildMasterRooms();
             appState.guests = Array.isArray(state.guests) ? state.guests : [];
             appState.transactions = Array.isArray(state.transactions) ? state.transactions : [];
         }
 
-        // Semua kelompok data operasional disimpan bersama dalam JSONB di Supabase.
-        // Snapshot dibuat saat perubahan terjadi agar data yang dikirim tidak berubah di tengah proses.
-        async function flushCloudSave() {
-            if (cloudSaveTimer) {
-                clearTimeout(cloudSaveTimer);
-                cloudSaveTimer = null;
-            }
-
-            const snapshot = pendingCloudState;
-            if (!snapshot) {
-                await cloudSaveInProgress;
-                return true;
-            }
-            pendingCloudState = null;
-
+        function queueCloudSave(snapshot) {
+            pendingCloudState = snapshot;
             cloudSaveInProgress = cloudSaveInProgress.catch(() => {}).then(async () => {
+                if (!pendingCloudState) return;
+                const stateToSave = pendingCloudState;
                 const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
                 if (sessionError) throw sessionError;
-                if (!sessionData?.session) throw new Error('Sesi login tidak ditemukan. Silakan login kembali sebelum menyimpan data.');
-
-                const { error } = await supabaseClient.rpc('save_hotel_app_state', { p_state: snapshot });
+                if (!sessionData?.session) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+                const { error } = await supabaseClient.rpc('save_hotel_app_state', { p_state: stateToSave });
                 if (error) throw error;
-                return true;
-            }).catch(error => {
-                // Simpan kembali snapshot gagal agar dapat dicoba ulang; jangan anggap data sudah aman di cloud.
-                pendingCloudState = pendingCloudState || snapshot;
-                console.error('Gagal menyimpan ke Supabase:', error);
-                showToast('GAGAL menyimpan ke Supabase. Data masih tersimpan di browser. Periksa koneksi lalu coba simpan kembali. ' + (error.message || ''), 'error');
-                throw error;
+                if (pendingCloudState === stateToSave) pendingCloudState = null;
             });
-
-            await cloudSaveInProgress;
-            return true;
+            return cloudSaveInProgress;
         }
 
         function saveState() {
@@ -1569,8 +1658,19 @@
             pendingCloudState = toStore;
             clearTimeout(cloudSaveTimer);
             cloudSaveTimer = setTimeout(() => {
-                flushCloudSave().catch(() => {});
+                queueCloudSave(pendingCloudState).catch(err => {
+                    console.error('Gagal menyimpan ke Supabase:', err);
+                    showToast('Data tersimpan lokal, tetapi sinkronisasi Supabase gagal: ' + err.message, 'error');
+                });
             }, 500);
+        }
+
+        async function flushCloudSave() {
+            clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = null;
+            if (pendingCloudState) await queueCloudSave(pendingCloudState);
+            await cloudSaveInProgress;
+            if (pendingCloudState) throw new Error('Masih ada data yang belum berhasil disimpan ke Supabase.');
         }
 
         async function loadStateFromSupabase() {
@@ -1585,7 +1685,6 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializableState()));
                 return true;
             }
-            // Database masih kosong: migrasikan data browser yang ada (atau data awal) ke cloud.
             const { error: saveError } = await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
             if (saveError) throw saveError;
             return false;
@@ -1596,18 +1695,14 @@
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    appState.rates = parsed.rates || appState.rates;
-                    appState.receptionists = parsed.receptionists || appState.receptionists;
-                    appState.rooms = parsed.rooms && parsed.rooms.length === 42 ? parsed.rooms : buildMasterRooms();
-                    appState.guests = parsed.guests || [];
-                    appState.transactions = parsed.transactions || [];
+                    applySerializableState(parsed);
                     return;
                 } catch (e) {
                     console.warn('Resetting state due to parse error');
                 }
             }
 
-            // Seed awal agar langsung siap pakai & terisi simulasi nyata
+            // Seed awal agar langsung siap pakai & sesuai konfigurasi kamar terbaru
             appState.rooms = buildMasterRooms();
             const today = getTodayStr();
             const tomorrowDate = new Date();
@@ -1622,7 +1717,7 @@
             const r201 = appState.rooms.find(r => r.number === '201');
             if (r201) { r201.status = 'Occupied'; r201.guestId = 'gst-2'; }
 
-            // Kamar 300 status Cleaning
+            // Kamar 300 (Deluxe) status Cleaning
             const r300 = appState.rooms.find(r => r.number === '300');
             if (r300) { r300.status = 'Cleaning'; }
 
@@ -1638,8 +1733,16 @@
                     packageType: 'permalam',
                     packageLabel: 'Permalam (Check-In 14:00 — Out 12:00 WIB)',
                     duration: 2,
-                    unitRate: 350000,
-                    baseAmount: 700000,
+                    unitRate: 300000,
+                    grossAmount: 600000,
+                    discountAmount: 0,
+                    extraPersonCount: 0,
+                    extraPersonFee: 0,
+                    earlyCheckinPackages: 0,
+                    earlyCheckinFee: 0,
+                    lateCheckoutPackages: 0,
+                    lateCheckoutFee: 0,
+                    baseAmount: 600000,
                     fnbItems: [
                         { id: 'fnb-1', name: 'Nasi Goreng Spesial Mohaga', qty: 2, price: 45000, subtotal: 90000, time: '19:30', staff: 'Rizky Pratama' },
                         { id: 'fnb-2', name: 'Kopi Arabika Mandailing', qty: 2, price: 25000, subtotal: 50000, time: '20:10', staff: 'Rizky Pratama' }
@@ -1669,12 +1772,20 @@
                     packageType: 'permalam',
                     packageLabel: 'Permalam (Check-In 14:00 — Out 12:00 WIB)',
                     duration: 1,
-                    unitRate: 250000,
-                    baseAmount: 250000,
+                    unitRate: 200000,
+                    grossAmount: 200000,
+                    discountAmount: 0,
+                    extraPersonCount: 0,
+                    extraPersonFee: 0,
+                    earlyCheckinPackages: 0,
+                    earlyCheckinFee: 0,
+                    lateCheckoutPackages: 0,
+                    lateCheckoutFee: 0,
+                    baseAmount: 200000,
                     fnbItems: [],
                     overtimeHours: 0,
                     overtimeFee: 0,
-                    depositPaid: 250000,
+                    depositPaid: 200000,
                     depositMethod: 'Tunai (Cash)',
                     checkoutPaid: 0,
                     checkoutMethod: '-',
@@ -1704,7 +1815,7 @@
                     type: 'income',
                     category: 'Pelunasan Sewa Kamar',
                     description: 'Pelunasan Kamar 201 (Standart 1 Malam) - Ibu Sari Wulandari [Tunai (Cash)]',
-                    amount: 250000,
+                    amount: 200000,
                     staffName: 'Nadia Kusuma'
                 },
                 {
@@ -1748,7 +1859,7 @@
 
         // ==================== AUTENTIKASI & ROLE-BASED ACCESS CONTROL ====================
         function renderLoginQuickFill() {
-            // Tidak lagi menampilkan username/password contoh. Autentikasi dilakukan oleh Supabase.
+            // Autentikasi dilakukan oleh Supabase.
         }
 
         function fillLogin(user, pass) {
@@ -1848,13 +1959,13 @@
         }
 
         async function logout() {
-            try {
-                // Jangan menutup sesi jika perubahan terakhir belum berhasil dikirim ke Supabase.
-                pendingCloudState = getSerializableState();
-                await flushCloudSave();
-            } catch (e) {
-                showToast('Logout dibatalkan agar data tidak tertinggal. Periksa internet lalu tekan Simpan/Logout kembali.', 'error');
-                return;
+            if (cloudSaveTimer) {
+                clearTimeout(cloudSaveTimer);
+                cloudSaveTimer = null;
+                try {
+                    const { data: sessionData } = await supabaseClient.auth.getSession();
+                    if (sessionData?.session) await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
+                } catch (e) { console.error('Final sync failed:', e); }
             }
             await supabaseClient.auth.signOut();
             appState.currentUser = null;
@@ -1863,15 +1974,6 @@
             document.getElementById('password').value = '';
             showToast('Sesi ditutup. Silakan login untuk shift berikutnya.', 'info');
         }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden' && pendingCloudState) {
-                flushCloudSave().catch(() => {});
-            }
-        });
-        window.addEventListener('online', () => {
-            if (pendingCloudState) flushCloudSave().catch(() => {});
-        });
 
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
@@ -1900,8 +2002,8 @@
 
             const meta = {
                 dashboard: ['Dashboard Operasional', 'GRAND MOHAGA HOTEL — Ringkasan Hunian & Kas Harian'],
-                checkin: ['Check-In & Deposit Tamu', 'Pengaturan Check-In 14:00 WIB, Batas Check-Out 12:00 WIB & Skema Deposit'],
-                rooms: ['Status 41 Kamar & Aula Lantai 6', '9 Kamar Deluxe, 32 Kamar Standart & 1 Aula Acara Lantai 6'],
+                checkin: ['Check-In & Deposit Tamu', 'Check-In 14:00 WIB, Batas Out 12:00 WIB, Extra Capacity & Early/Late 3 Jam'],
+                rooms: ['Status 41 Kamar & Aula Lantai 6', '16 Standart, 8 Standart Twin, 8 Superior, 4 Deluxe, 4 Suite & 1 Aula Lt. 6'],
                 guests: ['Buku Tamu, F&B & Cetak Faktur', 'Kelola pesanan makanan/minuman, pelunasan Check-Out & faktur resmi'],
                 cashier: ['Kas Harian & Pengeluaran', 'Catatan Deposit, Pelunasan Kamar, F&B & Pengeluaran Operasional'],
                 reports: ['Laporan Keuangan Eksekutif', 'Analisis Pemasukan, Pengeluaran & Laba Bersih (Otoritas Manager)'],
@@ -1957,24 +2059,36 @@
             document.getElementById('banner-overtime-rate').textContent = `${formatRupiah(r.overtimePerHour)} / jam`;
             document.getElementById('dashboard-rate-cards').innerHTML = `
                 <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
-                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Standart Permalam</span>
-                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.standartNight)}</p>
+                    <span class="text-[10px] uppercase tracking-wider text-sky-400">Standart (16) & Twin (8)</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.standartNight)} <span class="text-[10px] font-normal text-slate-400">/ mlm</span></p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-indigo-500/30">
+                    <span class="text-[10px] uppercase tracking-wider text-indigo-400">Superior Room (8 Kamar)</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.superiorNight)} <span class="text-[10px] font-normal text-slate-400">/ mlm</span></p>
                 </div>
                 <div class="p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/30">
-                    <span class="text-[10px] uppercase tracking-wider text-gold-400">Deluxe Permalam</span>
-                    <p class="text-sm font-bold text-gold-300 mt-1">${formatRupiah(r.deluxeNight)}</p>
+                    <span class="text-[10px] uppercase tracking-wider text-gold-400">Deluxe Room (4 Kamar)</span>
+                    <p class="text-sm font-bold text-gold-300 mt-1">${formatRupiah(r.deluxeNight)} <span class="text-[10px] font-normal text-slate-400">/ mlm</span></p>
                 </div>
-                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
-                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Standart Per 3 Jam</span>
-                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.standart3H)}</p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-gold-500/30">
-                    <span class="text-[10px] uppercase tracking-wider text-gold-400">Deluxe Per 3 Jam</span>
-                    <p class="text-sm font-bold text-gold-300 mt-1">${formatRupiah(r.deluxe3H)}</p>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-amber-500/40">
+                    <span class="text-[10px] uppercase tracking-wider text-amber-300">Suite Room (4 Kamar)</span>
+                    <p class="text-sm font-bold text-amber-200 mt-1">${formatRupiah(r.suiteNight)} <span class="text-[10px] font-normal text-slate-400">/ mlm</span></p>
                 </div>
                 <div class="p-3.5 rounded-xl bg-navy-950/90 border border-emerald-500/30">
-                    <span class="text-[10px] uppercase tracking-wider text-emerald-400">Aula Lantai 6</span>
-                    <p class="text-sm font-bold text-emerald-300 mt-1">${formatRupiah(r.aulaOnce)} <span class="text-[10px] font-normal">/ pakai</span></p>
+                    <span class="text-[10px] uppercase tracking-wider text-emerald-400">Aula Lantai 6 (1 Aula)</span>
+                    <p class="text-sm font-bold text-emerald-300 mt-1">${formatRupiah(r.aulaOnce)} <span class="text-[10px] font-normal text-slate-400">/ pakai</span></p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Extra Capacity</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.extraPerson)} <span class="text-[10px] font-normal text-slate-400">/ orang</span></p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Early Check-In</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.earlyCheckin3H)} <span class="text-[10px] font-normal text-slate-400">/ 3 jam</span></p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-navy-950/90 border border-slate-800">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Late Check-Out</span>
+                    <p class="text-sm font-bold text-white mt-1">${formatRupiah(r.lateCheckout3H)} <span class="text-[10px] font-normal text-slate-400">/ 3 jam</span></p>
                 </div>
             `;
 
@@ -2024,12 +2138,16 @@
             const availableRooms = appState.rooms.filter(r => r.status === 'Available');
 
             roomSelect.innerHTML = availableRooms.map(r => {
+                const rate = getNightlyRateByType(r.type);
                 const label = r.type === 'Aula'
-                    ? `AULA LANTAI 6 — Sekali Pakai (${formatRupiah(appState.rates.aulaOnce)})`
-                    : `Kamar ${r.number} (Lt. ${r.floor}) — ${r.type} (${formatRupiah(r.type === 'Deluxe' ? appState.rates.deluxeNight : appState.rates.standartNight)}/mlm)`;
+                    ? `AULA LANTAI 6 — Sekali Pakai (${formatRupiah(rate)})`
+                    : `Kamar ${r.number} (Lt. ${r.floor}) — ${r.type} (${formatRupiah(rate)}/mlm)`;
                 return `<option value="${r.id}">${label}</option>`;
             }).join('');
 
+            document.getElementById('ci-extra-person-hint').textContent = `${formatRupiah(appState.rates.extraPerson)} / orang`;
+            document.getElementById('ci-early-checkin-hint').textContent = `${formatRupiah(appState.rates.earlyCheckin3H)} / 3 jam`;
+            document.getElementById('ci-late-checkout-hint').textContent = `${formatRupiah(appState.rates.lateCheckout3H)} / 3 jam`;
             document.getElementById('checkout-policy-rate').textContent = `${formatRupiah(appState.rates.overtimePerHour)} / jam`;
             toggleDepositFields();
             updateCheckinCalculator();
@@ -2047,6 +2165,14 @@
             }
         }
 
+        function addHoursToTime(timeStr, hoursToAdd) {
+            const [hh, mm] = (timeStr || '12:00').split(':').map(Number);
+            const totalMinutes = (hh * 60 + mm + (hoursToAdd * 60)) % (24 * 60);
+            const newH = Math.floor(totalMinutes / 60);
+            const newM = totalMinutes % 60;
+            return `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
+        }
+
         function updateCheckinCalculator() {
             const roomId = document.getElementById('ci-room-select').value;
             const room = appState.rooms.find(r => r.id === roomId);
@@ -2054,8 +2180,8 @@
             const durationWrapper = document.getElementById('ci-duration-wrapper');
             const durationLabel = document.getElementById('ci-duration-label');
             const durationInput = document.getElementById('ci-duration');
+            const addonsWrapper = document.getElementById('ci-addons-wrapper');
             const ciDateStr = document.getElementById('ci-date').value || getTodayStr();
-            const ciTimeStr = document.getElementById('ci-time').value || '14:00';
 
             if (!room) {
                 document.getElementById('ci-preview-total').textContent = 'Rp 0';
@@ -2066,53 +2192,58 @@
             if (room.type === 'Aula') {
                 pkgSelect.value = 'aula';
                 durationWrapper.classList.add('hidden');
+                addonsWrapper.classList.add('hidden');
             } else {
                 if (pkgSelect.value === 'aula') pkgSelect.value = 'permalam';
                 durationWrapper.classList.remove('hidden');
-                durationLabel.textContent = pkgSelect.value === 'permalam' ? 'Jumlah Malam *' : 'Kelipatan 3 Jam *';
+                addonsWrapper.classList.remove('hidden');
+                durationLabel.textContent = 'Jumlah Malam *';
             }
 
             const pkg = pkgSelect.value;
             const qty = Math.max(1, parseInt(durationInput.value || '1', 10));
             const rawDiscount = Math.max(0, parseInt(document.getElementById('ci-discount')?.value || '0', 10));
-            let unitRate = 0;
-            let subtotal = 0;
-            let breakdown = '';
+            const extraPersonCount = room.type === 'Aula' ? 0 : Math.max(0, parseInt(document.getElementById('ci-extra-person')?.value || '0', 10));
+            const earlyCheckinPackages = room.type === 'Aula' ? 0 : Math.max(0, parseInt(document.getElementById('ci-early-checkin')?.value || '0', 10));
+            const lateCheckoutPackages = room.type === 'Aula' ? 0 : Math.max(0, parseInt(document.getElementById('ci-late-checkout')?.value || '0', 10));
+
+            let unitRate = getNightlyRateByType(room.type);
+            let roomSubtotal = 0;
             let checkoutDateStr = ciDateStr;
             let checkoutTimeStr = '12:00';
+            let parts = [];
 
             if (pkg === 'aula') {
                 unitRate = appState.rates.aulaOnce;
-                subtotal = unitRate;
-                breakdown = `Sewa Aula Lantai 6 (1x Acara)`;
+                roomSubtotal = unitRate;
+                parts.push(`Aula Lantai 6 (1x Acara)`);
                 checkoutTimeStr = '22:00';
-            } else if (pkg === 'permalam') {
-                unitRate = room.type === 'Deluxe' ? appState.rates.deluxeNight : appState.rates.standartNight;
-                subtotal = unitRate * qty;
-                breakdown = `${qty} Malam x ${formatRupiah(unitRate)}`;
+            } else {
+                roomSubtotal = unitRate * qty;
+                parts.push(`${qty} Malam x ${formatRupiah(unitRate)}`);
                 const d = new Date(ciDateStr);
                 d.setDate(d.getDate() + qty);
                 checkoutDateStr = d.toISOString().split('T')[0];
-                checkoutTimeStr = '12:00';
-            } else if (pkg === 'transit3jam') {
-                unitRate = room.type === 'Deluxe' ? appState.rates.deluxe3H : appState.rates.standart3H;
-                subtotal = unitRate * qty;
-                breakdown = `${qty} Paket (${qty * 3} Jam) x ${formatRupiah(unitRate)}`;
-                const [hh, mm] = ciTimeStr.split(':').map(Number);
-                const startObj = new Date(`${ciDateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`);
-                startObj.setHours(startObj.getHours() + (qty * 3));
-                checkoutDateStr = startObj.toISOString().split('T')[0];
-                checkoutTimeStr = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
+                checkoutTimeStr = lateCheckoutPackages > 0 ? addHoursToTime('12:00', lateCheckoutPackages * 3) : '12:00';
             }
 
-            const appliedDiscount = Math.min(subtotal, rawDiscount);
-            const total = Math.max(0, subtotal - appliedDiscount);
+            const extraPersonFee = extraPersonCount * appState.rates.extraPerson;
+            const earlyCheckinFee = earlyCheckinPackages * appState.rates.earlyCheckin3H;
+            const lateCheckoutFee = lateCheckoutPackages * appState.rates.lateCheckout3H;
+
+            if (extraPersonFee > 0) parts.push(`Extra ${extraPersonCount} Org (+${formatRupiah(extraPersonFee)})`);
+            if (earlyCheckinFee > 0) parts.push(`Early In ${earlyCheckinPackages * 3} Jam (+${formatRupiah(earlyCheckinFee)})`);
+            if (lateCheckoutFee > 0) parts.push(`Late Out ${lateCheckoutPackages * 3} Jam (+${formatRupiah(lateCheckoutFee)})`);
+
+            const grossTotal = roomSubtotal + extraPersonFee + earlyCheckinFee + lateCheckoutFee;
+            const appliedDiscount = Math.min(grossTotal, rawDiscount);
+            const total = Math.max(0, grossTotal - appliedDiscount);
             if (appliedDiscount > 0) {
-                breakdown += ` • Diskon -${formatRupiah(appliedDiscount)}`;
+                parts.push(`Diskon -${formatRupiah(appliedDiscount)}`);
             }
 
             document.getElementById('ci-preview-checkout').textContent = `${formatIndoDate(checkoutDateStr)}, Pukul ${checkoutTimeStr} WIB`;
-            document.getElementById('ci-preview-breakdown').textContent = breakdown;
+            document.getElementById('ci-preview-breakdown').textContent = parts.join(' • ');
             document.getElementById('ci-preview-total').textContent = formatRupiah(total);
             document.getElementById('ci-preview-total').dataset.raw = String(total);
 
@@ -2143,40 +2274,38 @@
             const ciTimeStr = document.getElementById('ci-time').value;
             const qty = Math.max(1, parseInt(document.getElementById('ci-duration').value || '1', 10));
             const rawDiscount = Math.max(0, parseInt(document.getElementById('ci-discount')?.value || '0', 10));
+            const extraPersonCount = room.type === 'Aula' ? 0 : Math.max(0, parseInt(document.getElementById('ci-extra-person')?.value || '0', 10));
+            const earlyCheckinPackages = room.type === 'Aula' ? 0 : Math.max(0, parseInt(document.getElementById('ci-early-checkin')?.value || '0', 10));
+            const lateCheckoutPackages = room.type === 'Aula' ? 0 : Math.max(0, parseInt(document.getElementById('ci-late-checkout')?.value || '0', 10));
             const scheme = document.getElementById('ci-payment-scheme').value;
             const paymentMethod = document.getElementById('ci-payment-method').value;
             const notes = document.getElementById('ci-notes').value.trim();
 
-            let unitRate = 0;
-            let grossAmount = 0;
+            let unitRate = getNightlyRateByType(room.type);
+            let roomSubtotal = 0;
             let packageLabel = '';
             let checkoutDateStr = ciDateStr;
             let checkoutTimeStr = '12:00';
 
             if (pkg === 'aula') {
                 unitRate = appState.rates.aulaOnce;
-                grossAmount = unitRate;
+                roomSubtotal = unitRate;
                 packageLabel = 'Aula Sekali Pakai';
                 checkoutTimeStr = '22:00';
-            } else if (pkg === 'permalam') {
-                unitRate = room.type === 'Deluxe' ? appState.rates.deluxeNight : appState.rates.standartNight;
-                grossAmount = unitRate * qty;
+            } else {
+                roomSubtotal = unitRate * qty;
                 packageLabel = `Permalam (${qty} Malam)`;
                 const d = new Date(ciDateStr);
                 d.setDate(d.getDate() + qty);
                 checkoutDateStr = d.toISOString().split('T')[0];
-                checkoutTimeStr = '12:00';
-            } else {
-                unitRate = room.type === 'Deluxe' ? appState.rates.deluxe3H : appState.rates.standart3H;
-                grossAmount = unitRate * qty;
-                packageLabel = `Transit (${qty * 3} Jam)`;
-                const [hh, mm] = ciTimeStr.split(':').map(Number);
-                const startObj = new Date(`${ciDateStr}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`);
-                startObj.setHours(startObj.getHours() + (qty * 3));
-                checkoutDateStr = startObj.toISOString().split('T')[0];
-                checkoutTimeStr = `${String(startObj.getHours()).padStart(2, '0')}:${String(startObj.getMinutes()).padStart(2, '0')}`;
+                checkoutTimeStr = lateCheckoutPackages > 0 ? addHoursToTime('12:00', lateCheckoutPackages * 3) : '12:00';
             }
 
+            const extraPersonFee = extraPersonCount * appState.rates.extraPerson;
+            const earlyCheckinFee = earlyCheckinPackages * appState.rates.earlyCheckin3H;
+            const lateCheckoutFee = lateCheckoutPackages * appState.rates.lateCheckout3H;
+
+            const grossAmount = roomSubtotal + extraPersonFee + earlyCheckinFee + lateCheckoutFee;
             const discountAmount = Math.min(grossAmount, rawDiscount);
             const baseAmount = Math.max(0, grossAmount - discountAmount);
 
@@ -2207,6 +2336,13 @@
                 packageLabel,
                 duration: qty,
                 unitRate,
+                roomSubtotal,
+                extraPersonCount,
+                extraPersonFee,
+                earlyCheckinPackages,
+                earlyCheckinFee,
+                lateCheckoutPackages,
+                lateCheckoutFee,
                 grossAmount,
                 discountAmount,
                 baseAmount,
@@ -2238,8 +2374,8 @@
                 type: 'income',
                 category: isFull ? 'Pelunasan Sewa Kamar' : 'Deposit / DP Kamar',
                 description: isFull
-                    ? `Pelunasan ${room.type === 'Aula' ? 'Aula Lt.6' : 'Kamar ' + room.number} (${packageLabel}) - ${name} [${paymentMethod}]`
-                    : `Deposit Awal ${room.type === 'Aula' ? 'Aula Lt.6' : 'Kamar ' + room.number} (${packageLabel}) - ${name} [${paymentMethod}] (Sisa: ${formatRupiah(baseAmount - depositPaid)})`,
+                    ? `Pelunasan ${room.type === 'Aula' ? 'Aula Lt.6' : 'Kamar ' + room.number + ' (' + room.type + ')'} (${packageLabel}) - ${name} [${paymentMethod}]`
+                    : `Deposit Awal ${room.type === 'Aula' ? 'Aula Lt.6' : 'Kamar ' + room.number + ' (' + room.type + ')'} (${packageLabel}) - ${name} [${paymentMethod}] (Sisa: ${formatRupiah(baseAmount - depositPaid)})`,
                 amount: depositPaid,
                 staffName: appState.currentUser.name
             });
@@ -2249,6 +2385,9 @@
             document.getElementById('ci-date').value = getTodayStr();
             document.getElementById('ci-time').value = '14:00';
             document.getElementById('ci-discount').value = '0';
+            document.getElementById('ci-extra-person').value = '0';
+            document.getElementById('ci-early-checkin').value = '0';
+            document.getElementById('ci-late-checkout').value = '0';
             toggleDepositFields();
             prepareCheckinView();
             renderDashboard();
@@ -2568,6 +2707,15 @@
                 return;
             }
 
+            const badgeColorMap = {
+                'Standart': 'text-sky-400',
+                'Standart Twin': 'text-cyan-400',
+                'Superior': 'text-indigo-400',
+                'Deluxe': 'text-gold-400',
+                'Suite': 'text-amber-300',
+                'Aula': 'text-purple-400'
+            };
+
             grid.innerHTML = filtered.map(r => {
                 const guest = r.guestId ? appState.guests.find(g => g.id === r.guestId) : null;
                 let statusBadge = '';
@@ -2594,13 +2742,12 @@
                     actionBtn = `<button onclick="markRoomClean('${r.id}')" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition"><i class="fa-solid fa-sparkles mr-1"></i> Selesai Dibersihkan</button>`;
                 }
 
+                const rate = getNightlyRateByType(r.type);
                 const rateText = r.type === 'Aula'
-                    ? `${formatRupiah(appState.rates.aulaOnce)} / sekali pakai`
-                    : r.type === 'Deluxe'
-                        ? `${formatRupiah(appState.rates.deluxeNight)} / malam`
-                        : `${formatRupiah(appState.rates.standartNight)} / malam`;
+                    ? `${formatRupiah(rate)} / sekali pakai`
+                    : `${formatRupiah(rate)} / malam`;
 
-                const typeBadgeColor = r.type === 'Deluxe' ? 'text-gold-400' : (r.type === 'Aula' ? 'text-purple-400' : 'text-sky-400');
+                const typeBadgeColor = badgeColorMap[r.type] || 'text-sky-400';
 
                 return `
                     <div class="luxury-glass luxury-card-hover rounded-2xl p-5 border ${cardBorder} flex flex-col justify-between gap-4">
@@ -2612,7 +2759,7 @@
                                 </div>
                                 ${statusBadge}
                             </div>
-                            <p class="text-xs font-semibold ${typeBadgeColor} mt-1">${r.type === 'Aula' ? 'Ballroom / Aula Acara' : 'Tipe ' + r.type}</p>
+                            <p class="text-xs font-semibold ${typeBadgeColor} mt-1">${r.type === 'Aula' ? 'Ballroom / Aula Acara' : r.type + ' Room'}</p>
                             <p class="text-xs text-slate-400 mt-0.5">${rateText}</p>
                             ${guest ? `<div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-300 truncate"><i class="fa-solid fa-user text-gold-400 mr-1.5"></i>${guest.name}</div>` : ''}
                         </div>
@@ -2663,6 +2810,7 @@
             tbody.innerHTML = filtered.map(g => {
                 const fin = getGuestFinancials(g);
                 const isStaying = g.status === 'Checked-In';
+                const addonsTotal = (g.extraPersonFee || 0) + (g.earlyCheckinFee || 0) + (g.lateCheckoutFee || 0);
 
                 return `
                     <tr class="hover:bg-navy-900/50 transition">
@@ -2681,6 +2829,11 @@
                                 <span class="text-slate-400">Sewa Unit:</span>
                                 <span class="text-slate-200 font-medium">${formatRupiah(g.baseAmount)}</span>
                             </div>
+                            ${addonsTotal > 0 ? `
+                            <div class="flex justify-between gap-3">
+                                <span class="text-slate-400">Extra/Early/Late:</span>
+                                <span class="text-amber-300 font-medium">${formatRupiah(addonsTotal)}</span>
+                            </div>` : ''}
                             ${(g.discountAmount || 0) > 0 ? `
                             <div class="flex justify-between gap-3">
                                 <span class="text-slate-400">Diskon Kamar:</span>
@@ -2752,20 +2905,59 @@
             document.getElementById('inv-guest-detail').textContent = `Identitas / Kontak: ${g.identity}`;
             document.getElementById('inv-room-info').textContent = g.roomType === 'Aula'
                 ? 'AULA LANTAI 6 — Paket Acara Sekali Pakai'
-                : `Kamar ${g.roomNumber} — Tipe ${g.roomType}`;
+                : `Kamar ${g.roomNumber} — ${g.roomType} Room`;
             document.getElementById('inv-checkin-info').textContent = `Check-In: ${formatIndoDate(g.checkinDate)}, Pukul ${g.checkinTime} WIB`;
             document.getElementById('inv-checkout-info').textContent = `Batas Check-Out: ${formatIndoDate(g.checkoutDate)}, Pukul ${g.checkoutTime} WIB`;
 
             // Rincian Baris Item Faktur
-            const grossUnitAmount = g.grossAmount !== undefined ? g.grossAmount : (g.baseAmount + (g.discountAmount || 0));
+            const roomOnlyAmount = g.roomSubtotal !== undefined
+                ? g.roomSubtotal
+                : ((g.grossAmount !== undefined ? g.grossAmount : (g.baseAmount + (g.discountAmount || 0))) - (g.extraPersonFee || 0) - (g.earlyCheckinFee || 0) - (g.lateCheckoutFee || 0));
+
             let itemsHtml = `
                 <tr>
-                    <td class="py-3 px-4 font-medium text-slate-900">${g.packageLabel} — ${g.roomType === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + g.roomNumber}</td>
-                    <td class="py-3 px-4 text-center text-slate-700">${g.packageType === 'transit3jam' ? (g.duration * 3) + ' Jam' : (g.roomType === 'Aula' ? '1 Acara' : g.duration + ' Malam')}</td>
+                    <td class="py-3 px-4 font-medium text-slate-900">${g.packageLabel} — ${g.roomType === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + g.roomNumber + ' (' + g.roomType + ')'}</td>
+                    <td class="py-3 px-4 text-center text-slate-700">${g.roomType === 'Aula' ? '1 Acara' : g.duration + ' Malam'}</td>
                     <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(g.unitRate)}</td>
-                    <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(grossUnitAmount)}</td>
+                    <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(roomOnlyAmount)}</td>
                 </tr>
             `;
+
+            if ((g.extraPersonCount || 0) > 0 && (g.extraPersonFee || 0) > 0) {
+                const perPerson = Math.round(g.extraPersonFee / g.extraPersonCount);
+                itemsHtml += `
+                    <tr>
+                        <td class="py-3 px-4 font-medium text-slate-800">Extra Capacity (Tambahan Tamu)</td>
+                        <td class="py-3 px-4 text-center text-slate-700">${g.extraPersonCount} Orang</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(perPerson)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(g.extraPersonFee)}</td>
+                    </tr>
+                `;
+            }
+
+            if ((g.earlyCheckinPackages || 0) > 0 && (g.earlyCheckinFee || 0) > 0) {
+                const per3H = Math.round(g.earlyCheckinFee / g.earlyCheckinPackages);
+                itemsHtml += `
+                    <tr>
+                        <td class="py-3 px-4 font-medium text-slate-800">Early Check-In (${g.earlyCheckinPackages * 3} Jam)</td>
+                        <td class="py-3 px-4 text-center text-slate-700">${g.earlyCheckinPackages} Paket</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(per3H)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(g.earlyCheckinFee)}</td>
+                    </tr>
+                `;
+            }
+
+            if ((g.lateCheckoutPackages || 0) > 0 && (g.lateCheckoutFee || 0) > 0) {
+                const per3H = Math.round(g.lateCheckoutFee / g.lateCheckoutPackages);
+                itemsHtml += `
+                    <tr>
+                        <td class="py-3 px-4 font-medium text-slate-800">Late Check-Out (${g.lateCheckoutPackages * 3} Jam)</td>
+                        <td class="py-3 px-4 text-center text-slate-700">${g.lateCheckoutPackages} Paket</td>
+                        <td class="py-3 px-4 text-right text-slate-700">${formatRupiah(per3H)}</td>
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${formatRupiah(g.lateCheckoutFee)}</td>
+                    </tr>
+                `;
+            }
 
             if ((g.discountAmount || 0) > 0) {
                 itemsHtml += `
@@ -3056,62 +3248,19 @@
 
             const r = appState.rates;
             document.getElementById('set-rate-standart-night').value = r.standartNight;
+            document.getElementById('set-rate-superior-night').value = r.superiorNight;
             document.getElementById('set-rate-deluxe-night').value = r.deluxeNight;
-            document.getElementById('set-rate-standart-3h').value = r.standart3H;
-            document.getElementById('set-rate-deluxe-3h').value = r.deluxe3H;
+            document.getElementById('set-rate-suite-night').value = r.suiteNight;
             document.getElementById('set-rate-aula').value = r.aulaOnce;
+            document.getElementById('set-rate-extra-person').value = r.extraPerson;
+            document.getElementById('set-rate-early-checkin').value = r.earlyCheckin3H;
+            document.getElementById('set-rate-late-checkout').value = r.lateCheckout3H;
             document.getElementById('set-rate-overtime').value = r.overtimePerHour;
 
             renderStaffListTable();
         }
 
         // Ganti password Manager dengan verifikasi password lama melalui Supabase Auth.
-        // Reset hanya dapat dijalankan oleh Manager dan baru dianggap selesai setelah RPC Supabase sukses.
-        document.getElementById('reset-hotel-data-button').addEventListener('click', async function () {
-            if (appState.currentUser?.role !== 'manager') {
-                showToast('Hanya Manager yang boleh melakukan reset data.', 'error');
-                return;
-            }
-            const firstConfirm = confirm('PERINGATAN: Semua data tamu, pemasukan, pengeluaran, dan riwayat transaksi akan dihapus permanen. Semua kamar dan Aula akan diubah menjadi Tersedia. Tarif dan akun tetap dipertahankan. Lanjutkan?');
-            if (!firstConfirm) return;
-            const secondConfirm = prompt('Untuk mengonfirmasi, ketik RESET GRAND MOHAGA (huruf besar).');
-            if (secondConfirm !== 'RESET GRAND MOHAGA') {
-                showToast('Reset dibatalkan. Konfirmasi tidak cocok.', 'warning');
-                return;
-            }
-
-            const button = this;
-            button.disabled = true;
-            const oldLabel = button.innerHTML;
-            button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyimpan reset ke Supabase...';
-            try {
-                // Pertahankan properti master kamar, tetapi lepaskan seluruh kaitan tamu dan status hunian.
-                appState.rooms.forEach(room => {
-                    room.status = 'Available';
-                    room.guestId = null;
-                });
-                appState.guests = [];
-                appState.transactions = [];
-
-                // Simpan snapshot reset ke browser dan paksa sinkronisasi cloud sebelum menyatakan berhasil.
-                saveState();
-                await flushCloudSave();
-
-                renderDashboard();
-                renderRoomsGrid();
-                renderGuestsTable();
-                renderCashierTable();
-                renderFinancialReport();
-                showToast('Reset berhasil disimpan ke Supabase. Semua kamar dan Aula sekarang Tersedia.', 'success');
-            } catch (error) {
-                console.error('Reset data gagal disimpan:', error);
-                showToast('Reset belum terkonfirmasi di Supabase. Jangan keluar dari akun. Periksa koneksi dan coba lagi. ' + (error.message || ''), 'error');
-            } finally {
-                button.disabled = false;
-                button.innerHTML = oldLabel;
-            }
-        });
-
         document.getElementById('manager-password-form').addEventListener('submit', async function (e) {
             e.preventDefault();
             if (appState.currentUser?.role !== 'manager') {
@@ -3161,18 +3310,24 @@
             e.preventDefault();
             if (appState.currentUser?.role !== 'manager') return;
 
+            const stdPrice = parseInt(document.getElementById('set-rate-standart-night').value, 10);
             appState.rates = {
-                standartNight: parseInt(document.getElementById('set-rate-standart-night').value, 10),
+                ...appState.rates,
+                standartNight: stdPrice,
+                standartTwinNight: stdPrice,
+                superiorNight: parseInt(document.getElementById('set-rate-superior-night').value, 10),
                 deluxeNight: parseInt(document.getElementById('set-rate-deluxe-night').value, 10),
-                standart3H: parseInt(document.getElementById('set-rate-standart-3h').value, 10),
-                deluxe3H: parseInt(document.getElementById('set-rate-deluxe-3h').value, 10),
+                suiteNight: parseInt(document.getElementById('set-rate-suite-night').value, 10),
                 aulaOnce: parseInt(document.getElementById('set-rate-aula').value, 10),
+                extraPerson: parseInt(document.getElementById('set-rate-extra-person').value, 10),
+                earlyCheckin3H: parseInt(document.getElementById('set-rate-early-checkin').value, 10),
+                lateCheckout3H: parseInt(document.getElementById('set-rate-late-checkout').value, 10),
                 overtimePerHour: parseInt(document.getElementById('set-rate-overtime').value, 10)
             };
 
             saveState();
             renderDashboard();
-            showToast('Tarif kamar, aula, dan denda overtime berhasil diperbarui!', 'success');
+            showToast('Tarif kamar, aula, dan biaya tambahan berhasil diperbarui!', 'success');
         });
 
         // Pengelolaan akun resepsionis dilakukan melalui Edge Function.
@@ -3296,6 +3451,58 @@
                 console.error(error); showToast('Gagal menghapus akun: ' + error.message, 'error');
             }
         }
+
+        // Reset hanya dapat dijalankan oleh Manager yang sedang login.
+        document.getElementById('reset-hotel-data-button').addEventListener('click', async () => {
+            if (appState.currentUser?.role !== 'manager') {
+                showToast('Hanya Manager yang dapat melakukan reset data.', 'error');
+                return;
+            }
+
+            const approved = confirm(
+                'PERINGATAN: Seluruh data tamu serta seluruh pemasukan dan pengeluaran akan dihapus. ' +
+                'Semua kamar dan Aula akan menjadi Available. Tarif, daftar kamar, dan akun pegawai tetap dipertahankan. ' +
+                'Apakah Anda yakin ingin melanjutkan?'
+            );
+            if (!approved) return;
+
+            const confirmation = prompt('Untuk memastikan, ketik persis: RESET GRAND MOHAGA');
+            if (confirmation !== 'RESET GRAND MOHAGA') {
+                if (confirmation !== null) showToast('Konfirmasi tidak cocok. Reset dibatalkan.', 'error');
+                return;
+            }
+
+            const button = document.getElementById('reset-hotel-data-button');
+            button.disabled = true;
+            const oldText = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyimpan reset...';
+
+            try {
+                appState.rooms = appState.rooms.map(room => ({
+                    ...room,
+                    status: 'Available',
+                    guestId: null
+                }));
+                appState.guests = [];
+                appState.transactions = [];
+
+                saveState();
+                await flushCloudSave();
+
+                renderDashboard();
+                renderRoomsGrid();
+                renderGuestsTable();
+                renderCashierTable();
+                renderFinancialReport();
+                showToast('Reset berhasil. Data tamu dan keuangan telah dikosongkan dan tersimpan di cloud.', 'success');
+            } catch (error) {
+                console.error('Reset data gagal:', error);
+                showToast('Reset belum berhasil disimpan ke cloud: ' + error.message + '. Periksa koneksi lalu coba lagi.', 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = oldText;
+            }
+        });
 
         // ==================== JAM REAL-TIME & INISIALISASI ====================
         function startLiveClock() {
