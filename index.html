@@ -981,6 +981,37 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- GANTI PASSWORD AKUN MANAGER -->
+                    <div class="luxury-glass rounded-2xl p-6 max-w-2xl">
+                        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-slate-800">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-white">Ganti Password Manager</h3>
+                                <p class="text-xs text-slate-400">Ubah password login akun Manager yang sedang digunakan.</p>
+                            </div>
+                        </div>
+                        <form id="manager-password-form" class="space-y-3.5">
+                            <div>
+                                <label for="manager-current-password" class="block text-xs font-semibold text-slate-300 mb-1">Password Lama</label>
+                                <input type="password" id="manager-current-password" required autocomplete="current-password" placeholder="Masukkan password yang sekarang" class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="manager-new-password" class="block text-xs font-semibold text-slate-300 mb-1">Password Baru (minimal 8 karakter)</label>
+                                <input type="password" id="manager-new-password" required minlength="8" autocomplete="new-password" placeholder="Masukkan password baru" class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="manager-confirm-password" class="block text-xs font-semibold text-slate-300 mb-1">Ulangi Password Baru</label>
+                                <input type="password" id="manager-confirm-password" required minlength="8" autocomplete="new-password" placeholder="Ketik ulang password baru" class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                            </div>
+                            <p class="text-[11px] text-slate-400">Akun Manager dan hak aksesnya tetap sama. Password hanya akan berubah setelah password lama berhasil diverifikasi.</p>
+                            <button id="manager-password-submit" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:brightness-110 transition">
+                                <i class="fa-solid fa-lock mr-1.5"></i> Simpan Password Baru
+                            </button>
+                        </form>
+                    </div>
                 </section>
 
             </main>
@@ -1326,6 +1357,7 @@
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let cloudSaveTimer = null;
         let cloudSaveInProgress = Promise.resolve();
+        let pendingCloudState = null;
         const MANAGER_ACCOUNT = {
             id: 'mgr-1',
             username: 'manager',
@@ -1479,21 +1511,48 @@
             appState.transactions = Array.isArray(state.transactions) ? state.transactions : [];
         }
 
+        // Semua kelompok data operasional disimpan bersama dalam JSONB di Supabase.
+        // Snapshot dibuat saat perubahan terjadi agar data yang dikirim tidak berubah di tengah proses.
+        async function flushCloudSave() {
+            if (cloudSaveTimer) {
+                clearTimeout(cloudSaveTimer);
+                cloudSaveTimer = null;
+            }
+
+            const snapshot = pendingCloudState;
+            if (!snapshot) {
+                await cloudSaveInProgress;
+                return true;
+            }
+            pendingCloudState = null;
+
+            cloudSaveInProgress = cloudSaveInProgress.catch(() => {}).then(async () => {
+                const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                if (sessionError) throw sessionError;
+                if (!sessionData?.session) throw new Error('Sesi login tidak ditemukan. Silakan login kembali sebelum menyimpan data.');
+
+                const { error } = await supabaseClient.rpc('save_hotel_app_state', { p_state: snapshot });
+                if (error) throw error;
+                return true;
+            }).catch(error => {
+                // Simpan kembali snapshot gagal agar dapat dicoba ulang; jangan anggap data sudah aman di cloud.
+                pendingCloudState = pendingCloudState || snapshot;
+                console.error('Gagal menyimpan ke Supabase:', error);
+                showToast('GAGAL menyimpan ke Supabase. Data masih tersimpan di browser. Periksa koneksi lalu coba simpan kembali. ' + (error.message || ''), 'error');
+                throw error;
+            });
+
+            await cloudSaveInProgress;
+            return true;
+        }
+
         function saveState() {
             const toStore = getSerializableState();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
-            if (!supabaseClient.auth.getSession) return;
+            pendingCloudState = toStore;
             clearTimeout(cloudSaveTimer);
             cloudSaveTimer = setTimeout(() => {
-                cloudSaveInProgress = cloudSaveInProgress.then(async () => {
-                    const { data: sessionData } = await supabaseClient.auth.getSession();
-                    if (!sessionData?.session) return;
-                    const { error } = await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
-                    if (error) {
-                        console.error('Gagal menyimpan ke Supabase:', error);
-                        showToast('Data tersimpan lokal, tetapi sinkronisasi Supabase gagal: ' + error.message, 'error');
-                    }
-                }).catch(err => console.error('Cloud save error:', err));
+                flushCloudSave().catch(() => {});
             }, 500);
         }
 
@@ -1772,13 +1831,13 @@
         }
 
         async function logout() {
-            if (cloudSaveTimer) {
-                clearTimeout(cloudSaveTimer);
-                cloudSaveTimer = null;
-                try {
-                    const { data: sessionData } = await supabaseClient.auth.getSession();
-                    if (sessionData?.session) await supabaseClient.rpc('save_hotel_app_state', { p_state: getSerializableState() });
-                } catch (e) { console.error('Final sync failed:', e); }
+            try {
+                // Jangan menutup sesi jika perubahan terakhir belum berhasil dikirim ke Supabase.
+                pendingCloudState = getSerializableState();
+                await flushCloudSave();
+            } catch (e) {
+                showToast('Logout dibatalkan agar data tidak tertinggal. Periksa internet lalu tekan Simpan/Logout kembali.', 'error');
+                return;
             }
             await supabaseClient.auth.signOut();
             appState.currentUser = null;
@@ -1787,6 +1846,15 @@
             document.getElementById('password').value = '';
             showToast('Sesi ditutup. Silakan login untuk shift berikutnya.', 'info');
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && pendingCloudState) {
+                flushCloudSave().catch(() => {});
+            }
+        });
+        window.addEventListener('online', () => {
+            if (pendingCloudState) flushCloudSave().catch(() => {});
+        });
 
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
@@ -2979,6 +3047,52 @@
 
             renderStaffListTable();
         }
+
+        // Ganti password Manager dengan verifikasi password lama melalui Supabase Auth.
+        document.getElementById('manager-password-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (appState.currentUser?.role !== 'manager') {
+                showToast('Hanya Manager yang dapat mengganti password ini.', 'error');
+                return;
+            }
+            const oldPassword = document.getElementById('manager-current-password').value;
+            const newPassword = document.getElementById('manager-new-password').value;
+            const confirmPassword = document.getElementById('manager-confirm-password').value;
+            const submit = document.getElementById('manager-password-submit');
+            const email = appState.currentUser.username;
+
+            if (newPassword.length < 8) {
+                showToast('Password baru minimal 8 karakter.', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showToast('Ulangi password baru dengan benar. Kedua password tidak sama.', 'error');
+                return;
+            }
+            if (newPassword === oldPassword) {
+                showToast('Password baru harus berbeda dari password lama.', 'error');
+                return;
+            }
+
+            submit.disabled = true;
+            submit.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Memproses...';
+            try {
+                const { error: verifyError } = await supabaseClient.auth.signInWithPassword({ email, password: oldPassword });
+                if (verifyError) throw new Error('Password lama tidak benar. Silakan periksa kembali.');
+
+                const { error: updateError } = await supabaseClient.auth.updateUser({ password: newPassword });
+                if (updateError) throw updateError;
+
+                this.reset();
+                showToast('Password Manager berhasil diganti. Gunakan password baru untuk login berikutnya.', 'success');
+            } catch (error) {
+                console.error('Gagal mengganti password Manager:', error);
+                showToast('Gagal mengganti password: ' + (error.message || 'Terjadi kesalahan.'), 'error');
+            } finally {
+                submit.disabled = false;
+                submit.innerHTML = '<i class="fa-solid fa-lock mr-1.5"></i> Simpan Password Baru';
+            }
+        });
 
         document.getElementById('rates-settings-form').addEventListener('submit', function (e) {
             e.preventDefault();
