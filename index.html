@@ -1012,6 +1012,23 @@
                             </button>
                         </form>
                     </div>
+
+                    <!-- RESET DATA OPERASIONAL & KEUANGAN KHUSUS MANAGER -->
+                    <div class="luxury-glass rounded-2xl p-6 max-w-2xl border border-rose-500/30">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-white">Reset Data Tamu & Keuangan</h3>
+                                <p class="text-xs text-slate-400">Khusus Manager. Penghapusan permanen setelah disimpan ke Supabase.</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">Tindakan ini menghapus seluruh data tamu dan semua transaksi pemasukan/pengeluaran, lalu mengubah status seluruh kamar dan Aula menjadi Tersedia. Daftar kamar, tarif, akun Manager, dan akun resepsionis tetap dipertahankan.</p>
+                        <button id="reset-hotel-data-button" type="button" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition">
+                            <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Semua Data Tamu & Keuangan
+                        </button>
+                    </div>
                 </section>
 
             </main>
@@ -3049,6 +3066,52 @@
         }
 
         // Ganti password Manager dengan verifikasi password lama melalui Supabase Auth.
+        // Reset hanya dapat dijalankan oleh Manager dan baru dianggap selesai setelah RPC Supabase sukses.
+        document.getElementById('reset-hotel-data-button').addEventListener('click', async function () {
+            if (appState.currentUser?.role !== 'manager') {
+                showToast('Hanya Manager yang boleh melakukan reset data.', 'error');
+                return;
+            }
+            const firstConfirm = confirm('PERINGATAN: Semua data tamu, pemasukan, pengeluaran, dan riwayat transaksi akan dihapus permanen. Semua kamar dan Aula akan diubah menjadi Tersedia. Tarif dan akun tetap dipertahankan. Lanjutkan?');
+            if (!firstConfirm) return;
+            const secondConfirm = prompt('Untuk mengonfirmasi, ketik RESET GRAND MOHAGA (huruf besar).');
+            if (secondConfirm !== 'RESET GRAND MOHAGA') {
+                showToast('Reset dibatalkan. Konfirmasi tidak cocok.', 'warning');
+                return;
+            }
+
+            const button = this;
+            button.disabled = true;
+            const oldLabel = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyimpan reset ke Supabase...';
+            try {
+                // Pertahankan properti master kamar, tetapi lepaskan seluruh kaitan tamu dan status hunian.
+                appState.rooms.forEach(room => {
+                    room.status = 'Available';
+                    room.guestId = null;
+                });
+                appState.guests = [];
+                appState.transactions = [];
+
+                // Simpan snapshot reset ke browser dan paksa sinkronisasi cloud sebelum menyatakan berhasil.
+                saveState();
+                await flushCloudSave();
+
+                renderDashboard();
+                renderRoomsGrid();
+                renderGuestsTable();
+                renderCashierTable();
+                renderFinancialReport();
+                showToast('Reset berhasil disimpan ke Supabase. Semua kamar dan Aula sekarang Tersedia.', 'success');
+            } catch (error) {
+                console.error('Reset data gagal disimpan:', error);
+                showToast('Reset belum terkonfirmasi di Supabase. Jangan keluar dari akun. Periksa koneksi dan coba lagi. ' + (error.message || ''), 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = oldLabel;
+            }
+        });
+
         document.getElementById('manager-password-form').addEventListener('submit', async function (e) {
             e.preventDefault();
             if (appState.currentUser?.role !== 'manager') {
