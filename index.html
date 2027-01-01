@@ -711,6 +711,7 @@
                                 <option value="Available">Tersedia (Available)</option>
                                 <option value="Occupied">Terisi (Occupied)</option>
                                 <option value="Cleaning">Dibersihkan (Cleaning)</option>
+                                <option value="Renovation">Renovasi (Renovation)</option>
                             </select>
                         </div>
                     </div>
@@ -1638,6 +1639,7 @@
                             class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                             <option value="Cleaning">Dibersihkan (Cleaning)</option>
                             <option value="Available">Langsung Tersedia (Available)</option>
+                            <option value="Renovation">Renovasi / Perbaikan (Renovation)</option>
                         </select>
                     </div>
                 </div>
@@ -2315,12 +2317,15 @@
             const occupied = appState.rooms.filter(r => r.status === 'Occupied').length;
             const available = appState.rooms.filter(r => r.status === 'Available').length;
             const cleaning = appState.rooms.filter(r => r.status === 'Cleaning').length;
+            const renovation = appState.rooms.filter(r => r.status === 'Renovation').length;
             const ratePct = Math.round((occupied / totalUnits) * 100);
 
             document.getElementById('stat-occupied').textContent = occupied;
             document.getElementById('stat-occupancy-rate').textContent = `${ratePct}% Tingkat Hunian Aktif`;
             document.getElementById('stat-available').textContent = `${available} Unit`;
-            document.getElementById('stat-cleaning-note').textContent = `${cleaning} Unit dalam pembersihan`;
+            document.getElementById('stat-cleaning-note').textContent = renovation > 0
+                ? `${cleaning} Dibersihkan • ${renovation} Renovasi`
+                : `${cleaning} Unit dalam pembersihan`;
 
             const today = getTodayStr();
             const todayIncome = appState.transactions
@@ -3019,7 +3024,12 @@
                 if (r.status === 'Available') {
                     statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase">Tersedia</span>`;
                     cardBorder = 'border-emerald-500/20';
-                    actionBtn = `<button onclick="quickSelectRoomForCheckin('${r.id}')" class="w-full py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">Check-In Unit Ini</button>`;
+                    actionBtn = `
+                        <div class="flex gap-1.5">
+                            <button onclick="quickSelectRoomForCheckin('${r.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">Check-In Unit Ini</button>
+                            <button onclick="setRoomRenovation('${r.id}')" title="Tandai Sedang Renovasi" class="px-2.5 py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-xs font-semibold transition"><i class="fa-solid fa-screwdriver-wrench"></i></button>
+                        </div>
+                    `;
                 } else if (r.status === 'Occupied') {
                     statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase">Terisi</span>`;
                     cardBorder = 'border-rose-500/30';
@@ -3031,10 +3041,19 @@
                             <button onclick="openCheckoutModal('${guest?.id}')" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-semibold hover:bg-rose-500/30 transition">Out</button>
                         </div>
                     `;
+                } else if (r.status === 'Renovation') {
+                    statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-300 border border-orange-500/30 text-[10px] font-bold uppercase">Renovasi</span>`;
+                    cardBorder = 'border-orange-500/30';
+                    actionBtn = `<button onclick="finishRoomRenovation('${r.id}')" class="w-full py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-xs font-semibold transition"><i class="fa-solid fa-hammer mr-1"></i> Selesai Renovasi</button>`;
                 } else {
                     statusBadge = `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase">Dibersihkan</span>`;
                     cardBorder = 'border-amber-500/30';
-                    actionBtn = `<button onclick="markRoomClean('${r.id}')" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition"><i class="fa-solid fa-sparkles mr-1"></i> Selesai Dibersihkan</button>`;
+                    actionBtn = `
+                        <div class="flex gap-1.5">
+                            <button onclick="markRoomClean('${r.id}')" class="flex-1 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition"><i class="fa-solid fa-sparkles mr-1"></i> Selesai Dibersihkan</button>
+                            <button onclick="setRoomRenovation('${r.id}')" title="Tandai Sedang Renovasi" class="px-2.5 py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-xs font-semibold transition"><i class="fa-solid fa-screwdriver-wrench"></i></button>
+                        </div>
+                    `;
                 }
 
                 const rate = getNightlyRateByType(r.type);
@@ -3057,6 +3076,7 @@
                             <p class="text-xs font-semibold ${typeBadgeColor} mt-1">${r.type === 'Aula' ? 'Ballroom / Aula Acara' : r.type + ' Room'}</p>
                             <p class="text-xs text-slate-400 mt-0.5">${rateText}</p>
                             ${guest ? `<div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-slate-300 truncate"><i class="fa-solid fa-user text-gold-400 mr-1.5"></i>${guest.name}</div>` : ''}
+                            ${r.status === 'Renovation' && r.renovationNote ? `<div class="mt-3 pt-2.5 border-t border-slate-800 text-xs text-orange-300 truncate" title="${escapeHtml(r.renovationNote)}"><i class="fa-solid fa-screwdriver-wrench mr-1.5"></i>${escapeHtml(r.renovationNote)}</div>` : ''}
                         </div>
                         <div>${actionBtn}</div>
                     </div>
@@ -3078,6 +3098,31 @@
             renderRoomsGrid();
             renderDashboard();
             showToast(`${room.type === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + room.number} siap menerima tamu kembali.`, 'success');
+        }
+
+        function setRoomRenovation(roomId) {
+            const room = appState.rooms.find(r => r.id === roomId);
+            if (!room || room.status === 'Occupied') return;
+            const unitLabel = room.type === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + room.number;
+            const note = prompt(`Masukkan keterangan renovasi / perbaikan untuk ${unitLabel} (opsional):`, room.renovationNote || '');
+            if (note === null) return;
+            room.status = 'Renovation';
+            room.renovationNote = note.trim();
+            saveState();
+            renderRoomsGrid();
+            renderDashboard();
+            showToast(`${unitLabel} ditandai sedang Renovasi.`, 'warning');
+        }
+
+        function finishRoomRenovation(roomId) {
+            const room = appState.rooms.find(r => r.id === roomId);
+            if (!room) return;
+            room.status = 'Available';
+            delete room.renovationNote;
+            saveState();
+            renderRoomsGrid();
+            renderDashboard();
+            showToast(`${room.type === 'Aula' ? 'Aula Lantai 6' : 'Kamar ' + room.number} selesai renovasi dan kembali Tersedia.`, 'success');
         }
 
         // ==================== 4. BUKU TAMU & MODAL CETAK FAKTUR ====================
@@ -3825,7 +3870,9 @@
 
         function computeDisparReport(year, monthIndex0) {
             const daysInMonth = getDaysInMonth(year, monthIndex0);
-            const roomCount = appState.rooms.filter(r => r.type !== 'Aula').length || 41;
+            const nonAulaRooms = appState.rooms.filter(r => r.type !== 'Aula');
+            const activeRooms = nonAulaRooms.filter(r => r.status !== 'Renovation');
+            const roomCount = nonAulaRooms.length ? activeRooms.length : 41;
 
             const daily = Array.from({ length: daysInMonth }, (_, i) => ({
                 day: i + 1,
@@ -3916,7 +3963,10 @@
             const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
             const report = computeDisparReport(year, monthIndex0);
 
-            document.getElementById('dispar-room-capacity-label').textContent = `${report.roomCount} Kamar / Hari`;
+            const renoCount = appState.rooms.filter(r => r.type !== 'Aula' && r.status === 'Renovation').length;
+            document.getElementById('dispar-room-capacity-label').textContent = renoCount > 0
+                ? `${report.roomCount} Kamar / Hari (${renoCount} Renovasi)`
+                : `${report.roomCount} Kamar / Hari`;
             const printSub = document.getElementById('dispar-print-subtitle');
             if (printSub) {
                 printSub.textContent = `Laporan Data Kunjungan Tamu & TPK Periode ${monthNames[monthIndex0]} ${year} — Dinas Pariwisata & BPS`;
