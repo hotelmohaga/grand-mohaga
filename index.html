@@ -130,7 +130,8 @@
             body.printing-invoice #app-shell,
             body.printing-invoice #fnb-modal,
             body.printing-invoice #checkout-modal,
-            body.printing-invoice #edit-staff-modal {
+            body.printing-invoice #edit-staff-modal,
+            body.printing-invoice #transfer-modal {
                 display: none !important;
             }
             body.printing-invoice #invoice-modal {
@@ -316,6 +317,11 @@
                             <i class="fa-solid fa-chart-line w-5 text-center text-emerald-400"></i>
                             <span>Laporan Keuangan</span>
                         </button>
+                        <button onclick="navigateTo('dispar')" data-nav="dispar"
+                            class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-emerald-300 transition">
+                            <i class="fa-solid fa-landmark-flag w-5 text-center text-emerald-400"></i>
+                            <span>Laporan Dispar & BPS</span>
+                        </button>
                         <button onclick="navigateTo('settings')" data-nav="settings"
                             class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800/70 hover:text-emerald-300 transition">
                             <i class="fa-solid fa-sliders w-5 text-center text-emerald-400"></i>
@@ -500,6 +506,27 @@
                                     <div>
                                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">No. KTP / Paspor & No. HP *</label>
                                         <input type="text" id="ci-guest-id" required placeholder="NIK / 0812-XXXX-XXXX"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Jumlah Tamu Datang (Org) *</label>
+                                        <input type="number" id="ci-guest-count" min="1" max="30" value="2" required
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Kategori Wisatawan *</label>
+                                        <select id="ci-origin-type" onchange="updateOriginPlaceholder()"
+                                            class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                                            <option value="domestic">Nusantara (Domestik)</option>
+                                            <option value="international">Mancanegara (Asing)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label id="ci-origin-label" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Provinsi Asal *</label>
+                                        <input type="text" id="ci-origin-location" required placeholder="Contoh: Sumatera Utara"
                                             class="w-full px-4 py-3 bg-navy-950/90 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
                                     </div>
                                 </div>
@@ -1087,6 +1114,139 @@
                     </div>
                 </section>
 
+
+                <!-- ==================== VIEW 8: LAPORAN DINAS PARIWISATA & BPS (EKSKLUSIF MANAGER) ==================== -->
+                <section id="view-dispar" class="view-section hidden space-y-6 fade-in">
+                    <div class="print-header hidden mb-6 border-b-2 border-slate-800 pb-4">
+                        <h1 class="text-2xl font-bold uppercase">GRAND MOHAGA HOTEL</h1>
+                        <p id="dispar-print-subtitle" class="text-sm">Laporan Data Kunjungan Tamu & Tingkat Penghunian Kamar (TPK) — Dinas Pariwisata & BPS</p>
+                    </div>
+
+                    <!-- Filter Bulan & Aksi Export -->
+                    <div class="luxury-glass rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Periode Bulan Pelaporan</label>
+                                <input type="month" id="dispar-month-picker" onchange="renderDisparReport()"
+                                    class="px-3.5 py-2 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:border-gold-500 focus:outline-none">
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-navy-900/90 border border-slate-800 text-xs text-slate-300">
+                                <span class="text-slate-400 block text-[10px] uppercase">Kapasitas Kamar Dihitung</span>
+                                <strong id="dispar-room-capacity-label" class="text-gold-400">41 Kamar / Hari</strong>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button onclick="exportDisparCsv()"
+                                class="px-4 py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs uppercase tracking-wider transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-csv"></i>
+                                <span>Unduh CSV (Excel)</span>
+                            </button>
+                            <button onclick="printDisparReport()"
+                                class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-bold text-xs uppercase tracking-wider shadow-lg transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Cetak / PDF Laporan Dispar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Utama Statistik Perhotelan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-gold-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tingkat Penghunian Kamar (TPK)</p>
+                            <h3 id="dispar-kpi-tpk" class="text-2xl sm:text-3xl font-bold text-gold-400 mt-2">0,0%</h3>
+                            <p id="dispar-kpi-rooms" class="text-xs text-slate-400 mt-2">0 / 0 Malam Kamar</p>
+                        </div>
+
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-sky-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Tamu Datang (Arrivals)</p>
+                            <h3 id="dispar-kpi-arrivals" class="text-2xl sm:text-3xl font-bold text-sky-400 mt-2">0 Orang</h3>
+                            <p id="dispar-kpi-arrivals-split" class="text-xs text-slate-400 mt-2">Nusantara: 0 • Mancanegara: 0</p>
+                        </div>
+
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-emerald-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Malam Tamu (Guest Nights)</p>
+                            <h3 id="dispar-kpi-nights" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-2">0 Malam</h3>
+                            <p id="dispar-kpi-nights-split" class="text-xs text-slate-400 mt-2">Nusantara: 0 • Mancanegara: 0</p>
+                        </div>
+
+                        <div class="luxury-glass rounded-2xl p-6 border-l-4 border-l-amber-400">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rata-Rata Lama Menginap (ALOS)</p>
+                            <h3 id="dispar-kpi-alos" class="text-2xl sm:text-3xl font-bold text-amber-300 mt-2">0,00 Hari</h3>
+                            <p id="dispar-kpi-alos-split" class="text-xs text-slate-400 mt-2">Dom: 0,00 • Asing: 0,00</p>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Asal Provinsi & Negara -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="luxury-glass rounded-2xl p-6">
+                            <h4 class="font-serif text-base font-bold text-white mb-1">Rekap Tamu Nusantara (Per Provinsi)</h4>
+                            <p class="text-xs text-slate-400 mb-4">Akumulasi kedatangan & malam menginap wisatawan domestik</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                            <th class="py-2.5 px-3">Provinsi Asal</th>
+                                            <th class="py-2.5 px-3 text-right">Tamu Datang</th>
+                                            <th class="py-2.5 px-3 text-right">Malam Tamu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dispar-dom-origin-body" class="divide-y divide-slate-800/70"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="luxury-glass rounded-2xl p-6">
+                            <h4 class="font-serif text-base font-bold text-white mb-1">Rekap Tamu Mancanegara (Per Negara)</h4>
+                            <p class="text-xs text-slate-400 mb-4">Akumulasi kedatangan & malam menginap wisatawan asing</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                                            <th class="py-2.5 px-3">Kebangsaan / Negara</th>
+                                            <th class="py-2.5 px-3 text-right">Tamu Datang</th>
+                                            <th class="py-2.5 px-3 text-right">Malam Tamu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dispar-intl-origin-body" class="divide-y divide-slate-800/70"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Rekapitulasi Harian Lengkap -->
+                    <div class="luxury-glass rounded-2xl p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h4 class="font-serif text-base font-bold text-white">Rekapitulasi Harian Kunjungan Tamu & TPK</h4>
+                                <p class="text-xs text-slate-400">Format standar pelaporan bulanan ke Dinas Pariwisata & Survei VHT-S BPS (tidak termasuk sewa Aula)</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                                        <th class="py-3 px-3 text-center">Tgl</th>
+                                        <th class="py-3 px-3 text-right">Kamar Tersedia</th>
+                                        <th class="py-3 px-3 text-right">Kamar Terjual</th>
+                                        <th class="py-3 px-3 text-right">TPK (%)</th>
+                                        <th class="py-3 px-3 text-right text-sky-300">Tamu Dom (Org)</th>
+                                        <th class="py-3 px-3 text-right text-sky-300">Malam Dom</th>
+                                        <th class="py-3 px-3 text-right text-amber-300">Tamu Asing (Org)</th>
+                                        <th class="py-3 px-3 text-right text-amber-300">Malam Asing</th>
+                                        <th class="py-3 px-3 text-right">Total Tamu</th>
+                                        <th class="py-3 px-3 text-right">Total Malam</th>
+                                        <th class="py-3 px-3 text-right">ALOS</th>
+                                        <th class="py-3 px-3">Asal Provinsi / Negara</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dispar-daily-body" class="divide-y divide-slate-800/70"></tbody>
+                                <tfoot id="dispar-daily-foot" class="bg-navy-900/90 border-t-2 border-gold-500/40 font-bold text-white"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
             </main>
         </div>
     </div>
@@ -1417,6 +1577,108 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditStaffModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs text-slate-300">Batal</button>
                     <button type="submit" class="px-5 py-2 rounded-xl gold-gradient-bg text-obsidian font-bold text-xs uppercase">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== MODAL 5: PINDAH KAMAR (ROOM TRANSFER) ==================== -->
+    <div id="transfer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="luxury-glass w-full max-w-xl rounded-3xl p-6 sm:p-7 shadow-luxury border border-gold-500/40 fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-right-left text-gold-400"></i>
+                        <span>Pindah Kamar Tamu</span>
+                    </h3>
+                    <p id="tr-guest-subtitle" class="text-xs text-slate-400 mt-1">Tamu: -</p>
+                </div>
+                <button onclick="closeTransferModal()" class="w-9 h-9 rounded-xl bg-navy-900 hover:bg-navy-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="transfer-form" class="mt-5 space-y-4">
+                <input type="hidden" id="tr-guest-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-navy-950/90 border border-slate-800 text-xs">
+                    <div>
+                        <span class="text-slate-400 block uppercase tracking-wider text-[10px]">Unit Saat Ini</span>
+                        <p id="tr-current-room" class="text-sm font-bold text-gold-400 mt-0.5">-</p>
+                        <p id="tr-current-rate" class="text-slate-400 mt-0.5">-</p>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block uppercase tracking-wider text-[10px]">Durasi & Sisa Tagihan</span>
+                        <p id="tr-duration-info" class="text-sm font-bold text-white mt-0.5">-</p>
+                        <p id="tr-balance-info" class="text-amber-300 mt-0.5">-</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Pilih Kamar / Unit Tujuan (Tersedia) *</label>
+                    <select id="tr-target-room" required onchange="updateTransferPreview()"
+                        class="w-full px-4 py-3 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Penyesuaian Tarif</label>
+                        <select id="tr-pricing-mode" onchange="updateTransferPreview()"
+                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                            <option value="diff_duration">Selisih Tarif x Durasi Menginap</option>
+                            <option value="free">Gratis / Kebijakan Hotel (Rp 0)</option>
+                            <option value="manual">Input Manual (Rp)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Status Kamar Lama</label>
+                        <select id="tr-old-room-status"
+                            class="w-full px-3.5 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                            <option value="Cleaning">Dibersihkan (Cleaning)</option>
+                            <option value="Available">Langsung Tersedia (Available)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="tr-manual-wrapper" class="hidden">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gold-400 mb-1.5">Nominal Tambahan / Penyesuaian Biaya (Rp)</label>
+                    <input type="number" id="tr-manual-amount" step="5000" value="0" oninput="updateTransferPreview()"
+                        class="w-full px-4 py-2.5 bg-navy-950 border border-gold-500/40 rounded-xl text-sm text-white focus:outline-none">
+                </div>
+
+                <div class="p-4 rounded-2xl bg-navy-900/90 border border-gold-500/30 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Estimasi Selisih Biaya Kamar:</span>
+                        <span id="tr-diff-preview" class="font-bold text-gold-400">Rp 0</span>
+                    </div>
+                    <div id="tr-pay-now-row" class="hidden pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                        <label class="flex items-center gap-2 text-emerald-300 font-semibold cursor-pointer">
+                            <input type="checkbox" id="tr-collect-now" checked class="rounded border-slate-600 text-gold-500 focus:ring-0">
+                            <span>Catat Bayar Selisih ke Kas Sekarang</span>
+                        </label>
+                        <select id="tr-pay-method" class="px-3 py-2 bg-navy-950 border border-navy-700 rounded-xl text-xs text-white focus:outline-none">
+                            <option value="Tunai (Cash)">Tunai (Cash)</option>
+                            <option value="Transfer Bank">Transfer Bank</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="Kartu Debit / Kredit">Kartu Debit / Kredit</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Alasan Pindah Kamar *</label>
+                    <input type="text" id="tr-reason" required placeholder="Contoh: Permintaan tamu (AC / lantai / tipe kamar)"
+                        class="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 focus:border-gold-500 rounded-xl text-sm text-white focus:outline-none">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeTransferModal()" class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-sm hover:bg-navy-800">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient-bg text-obsidian font-bold text-sm uppercase tracking-wider hover:brightness-110 flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Konfirmasi Pindah Kamar</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -1764,6 +2026,9 @@
                     checkinTime: '14:00',
                     checkoutDate: tomorrow,
                     checkoutTime: '12:00',
+                    guestCount: 2,
+                    originType: 'domestic',
+                    originLocation: 'DKI Jakarta',
                     status: 'Checked-In',
                     staffName: 'Nadia Kusuma',
                     notes: 'Deposit awal Rp 300.000, pelunasan saat Check-Out.'
@@ -1800,6 +2065,9 @@
                     checkinTime: '14:00',
                     checkoutDate: tomorrow,
                     checkoutTime: '12:00',
+                    guestCount: 1,
+                    originType: 'domestic',
+                    originLocation: 'Sumatera Utara',
                     status: 'Checked-In',
                     staffName: 'Nadia Kusuma',
                     notes: 'Sudah lunas sewa kamar saat Check-In.'
@@ -1959,6 +2227,8 @@
             document.getElementById('tx-date').value = today;
             document.getElementById('rep-start-date').value = today;
             document.getElementById('rep-end-date').value = today;
+            const disparMonthEl = document.getElementById('dispar-month-picker');
+            if (disparMonthEl) disparMonthEl.value = today.slice(0, 7);
 
             updateTxCategories();
             navigateTo('dashboard');
@@ -1990,7 +2260,7 @@
         }
 
         function navigateTo(viewName) {
-            if ((viewName === 'reports' || viewName === 'settings') && appState.currentUser?.role !== 'manager') {
+            if ((viewName === 'reports' || viewName === 'settings' || viewName === 'dispar') && appState.currentUser?.role !== 'manager') {
                 showToast('Akses Ditolak! Menu ini khusus untuk user Manager.', 'error');
                 return;
             }
@@ -2014,6 +2284,7 @@
                 guests: ['Buku Tamu, F&B & Cetak Faktur', 'Kelola pesanan makanan/minuman, pelunasan Check-Out & faktur resmi'],
                 cashier: ['Kas Harian & Pengeluaran', 'Catatan Deposit, Pelunasan Kamar, F&B & Pengeluaran Operasional'],
                 reports: ['Laporan Keuangan Eksekutif', 'Analisis Pemasukan, Pengeluaran & Laba Bersih (Otoritas Manager)'],
+                dispar: ['Laporan Dinas Pariwisata & BPS', 'Rekapitulasi Harian Tamu Datang, Malam Tamu, TPK & ALOS (Otoritas Manager)'],
                 settings: ['Pengaturan Tarif & Akun Shift', 'Kendali Harga Kamar/Aula & Akun Pegawai Resepsionis (Otoritas Manager)']
             };
             if (meta[viewName]) {
@@ -2027,6 +2298,7 @@
             if (viewName === 'guests') renderGuestsTable();
             if (viewName === 'cashier') renderCashierTable();
             if (viewName === 'reports') renderFinancialReport();
+            if (viewName === 'dispar') renderDisparReport();
             if (viewName === 'settings') renderSettingsView();
 
             if (window.innerWidth < 1024) {
@@ -2126,6 +2398,9 @@
                         <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                             <button onclick="openFnbModal('${g.id}')" title="Tambah Makanan / Minuman" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
                                 + F&B
+                            </button>
+                            <button onclick="openTransferModal('${g.id}')" title="Pindah Kamar" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+                                Pindah
                             </button>
                             <button onclick="openInvoiceModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-gold-400 border border-gold-500/30 text-xs font-semibold transition">
                                 Faktur
@@ -2276,6 +2551,9 @@
 
             const name = document.getElementById('ci-guest-name').value.trim();
             const identity = document.getElementById('ci-guest-id').value.trim();
+            const guestCount = Math.max(1, parseInt(document.getElementById('ci-guest-count')?.value || '1', 10));
+            const originType = document.getElementById('ci-origin-type')?.value || 'domestic';
+            const originLocation = (document.getElementById('ci-origin-location')?.value || (originType === 'international' ? 'Lainnya' : 'Sumatera Utara')).trim();
             const pkg = document.getElementById('ci-package').value;
             const ciDateStr = document.getElementById('ci-date').value;
             const ciTimeStr = document.getElementById('ci-time').value;
@@ -2364,6 +2642,9 @@
                 checkinTime: ciTimeStr,
                 checkoutDate: checkoutDateStr,
                 checkoutTime: checkoutTimeStr,
+                guestCount,
+                originType,
+                originLocation,
                 status: 'Checked-In',
                 staffName: appState.currentUser.name,
                 notes
@@ -2395,6 +2676,9 @@
             document.getElementById('ci-extra-person').value = '0';
             document.getElementById('ci-early-checkin').value = '0';
             document.getElementById('ci-late-checkout').value = '0';
+            if (document.getElementById('ci-guest-count')) document.getElementById('ci-guest-count').value = '2';
+            if (document.getElementById('ci-origin-type')) document.getElementById('ci-origin-type').value = 'domestic';
+            updateOriginPlaceholder();
             toggleDepositFields();
             prepareCheckinView();
             renderDashboard();
@@ -2433,6 +2717,9 @@
                         <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
                             <button onclick="openFnbModal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
                                 + F&B
+                            </button>
+                            <button onclick="openTransferModal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+                                Pindah
                             </button>
                             <button onclick="openInvoiceModal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 border border-slate-700 hover:border-gold-500 text-xs text-slate-300 hover:text-gold-400 transition">
                                 Faktur
@@ -2739,6 +3026,7 @@
                     actionBtn = `
                         <div class="flex gap-1.5">
                             <button onclick="openFnbModal('${guest?.id}')" class="px-2.5 py-2 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold hover:bg-sky-500/25 transition">+F&B</button>
+                            <button onclick="openTransferModal('${guest?.id}')" class="px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/25 transition">Pindah</button>
                             <button onclick="openInvoiceModal('${guest?.id}')" class="flex-1 py-2 rounded-xl bg-navy-900 border border-slate-700 text-gold-400 text-xs font-semibold hover:border-gold-500 transition">Faktur</button>
                             <button onclick="openCheckoutModal('${guest?.id}')" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-semibold hover:bg-rose-500/30 transition">Out</button>
                         </div>
@@ -2881,6 +3169,9 @@
                             ${isStaying ? `
                                 <button onclick="openFnbModal('${g.id}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
                                     + F&B
+                                </button>
+                                <button onclick="openTransferModal('${g.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+                                    Pindah
                                 </button>
                             ` : ''}
                             <button onclick="openInvoiceModal('${g.id}')"
@@ -3031,6 +3322,7 @@
                 • Pembayaran Awal / Deposit: <strong>${formatRupiah(fin.depositPaid)}</strong> (${g.depositMethod || 'Tunai'})<br>
                 ${fin.checkoutPaid > 0 ? `• Pelunasan Check-Out: <strong>${formatRupiah(fin.checkoutPaid)}</strong> (${g.checkoutMethod})<br>` : ''}
                 ${g.notes ? `• Catatan: ${g.notes}` : ''}
+                ${Array.isArray(g.roomTransfers) && g.roomTransfers.length ? `<br>• Riwayat Pindah Kamar: ${g.roomTransfers.map(tr => `${tr.fromRoom} → ${tr.toRoom} (${tr.reason})`).join('; ')}` : ''}
             `;
 
             document.getElementById('inv-receptionist-sign').textContent = appState.currentUser ? appState.currentUser.name : g.staffName;
@@ -3509,6 +3801,432 @@
                 button.disabled = false;
                 button.innerHTML = oldText;
             }
+        });
+
+
+        // ==================== 8. LAPORAN DINAS PARIWISATA & BPS (OTOMATIS) ====================
+        function updateOriginPlaceholder() {
+            const typeEl = document.getElementById('ci-origin-type');
+            const labelEl = document.getElementById('ci-origin-label');
+            const inputEl = document.getElementById('ci-origin-location');
+            if (!typeEl || !labelEl || !inputEl) return;
+            if (typeEl.value === 'international') {
+                labelEl.textContent = 'Negara / Kebangsaan Asal *';
+                inputEl.placeholder = 'Contoh: Malaysia / Singapura';
+            } else {
+                labelEl.textContent = 'Provinsi Asal *';
+                inputEl.placeholder = 'Contoh: Sumatera Utara / DKI Jakarta';
+            }
+        }
+
+        function getDaysInMonth(year, monthIndex0) {
+            return new Date(year, monthIndex0 + 1, 0).getDate();
+        }
+
+        function computeDisparReport(year, monthIndex0) {
+            const daysInMonth = getDaysInMonth(year, monthIndex0);
+            const roomCount = appState.rooms.filter(r => r.type !== 'Aula').length || 41;
+
+            const daily = Array.from({ length: daysInMonth }, (_, i) => ({
+                day: i + 1,
+                availableRooms: roomCount,
+                soldRooms: 0,
+                domArrivals: 0,
+                domNights: 0,
+                intlArrivals: 0,
+                intlNights: 0,
+                origins: new Set()
+            }));
+
+            const originStats = { domestic: {}, international: {} };
+            const monthPrefix = `${year}-${String(monthIndex0 + 1).padStart(2, '0')}`;
+
+            appState.guests.forEach(g => {
+                if (g.packageType === 'aula' || g.roomType === 'Aula') return;
+
+                const nights = Math.max(1, parseInt(g.duration || 1, 10));
+                const arrivals = Math.max(1, parseInt(g.guestCount || (1 + (g.extraPersonCount || 0)), 10));
+                const isIntl = g.originType === 'international';
+                const originKey = (g.originLocation || (isIntl ? 'Lainnya' : 'Tidak Tercatat')).trim();
+
+                const start = new Date(`${g.checkinDate}T00:00:00`);
+                if (Number.isNaN(start.getTime())) return;
+
+                // Tamu Datang (Guest Arrivals) dicatat pada hari check-in jika masuk bulan laporan
+                if (g.checkinDate && g.checkinDate.startsWith(monthPrefix)) {
+                    const dIdx = start.getDate() - 1;
+                    if (daily[dIdx]) {
+                        if (isIntl) daily[dIdx].intlArrivals += arrivals;
+                        else daily[dIdx].domArrivals += arrivals;
+                    }
+                    const bucket = isIntl ? originStats.international : originStats.domestic;
+                    if (!bucket[originKey]) bucket[originKey] = { arrivals: 0, nights: 0 };
+                    bucket[originKey].arrivals += arrivals;
+                }
+
+                // Kamar Terjual & Malam Tamu (Guest Nights) didistribusikan per malam menginap
+                for (let n = 0; n < nights; n++) {
+                    const cur = new Date(start);
+                    cur.setDate(start.getDate() + n);
+                    if (cur.getFullYear() === year && cur.getMonth() === monthIndex0) {
+                        const dIdx = cur.getDate() - 1;
+                        if (!daily[dIdx]) continue;
+                        daily[dIdx].soldRooms += 1;
+                        if (isIntl) daily[dIdx].intlNights += arrivals;
+                        else daily[dIdx].domNights += arrivals;
+                        daily[dIdx].origins.add(originKey);
+
+                        const bucket = isIntl ? originStats.international : originStats.domestic;
+                        if (!bucket[originKey]) bucket[originKey] = { arrivals: 0, nights: 0 };
+                        bucket[originKey].nights += arrivals;
+                    }
+                }
+            });
+
+            const totals = daily.reduce((acc, d) => {
+                acc.availableRooms += d.availableRooms;
+                acc.soldRooms += d.soldRooms;
+                acc.domArrivals += d.domArrivals;
+                acc.domNights += d.domNights;
+                acc.intlArrivals += d.intlArrivals;
+                acc.intlNights += d.intlNights;
+                return acc;
+            }, { availableRooms: 0, soldRooms: 0, domArrivals: 0, domNights: 0, intlArrivals: 0, intlNights: 0 });
+
+            const totalArrivals = totals.domArrivals + totals.intlArrivals;
+            const totalNights = totals.domNights + totals.intlNights;
+            const tpk = totals.availableRooms > 0 ? (totals.soldRooms / totals.availableRooms) * 100 : 0;
+            const alos = totalArrivals > 0 ? totalNights / totalArrivals : 0;
+            const alosDom = totals.domArrivals > 0 ? totals.domNights / totals.domArrivals : 0;
+            const alosIntl = totals.intlArrivals > 0 ? totals.intlNights / totals.intlArrivals : 0;
+
+            return { roomCount, daily, totals, tpk, alos, alosDom, alosIntl, totalArrivals, totalNights, originStats };
+        }
+
+        function getSelectedDisparYearMonth() {
+            const picker = document.getElementById('dispar-month-picker');
+            const val = picker && picker.value ? picker.value : getTodayStr().slice(0, 7);
+            const [yStr, mStr] = val.split('-');
+            return { year: parseInt(yStr, 10), monthIndex0: parseInt(mStr, 10) - 1, ymStr: val };
+        }
+
+        function renderDisparReport() {
+            if (appState.currentUser?.role !== 'manager') return;
+            const { year, monthIndex0 } = getSelectedDisparYearMonth();
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const report = computeDisparReport(year, monthIndex0);
+
+            document.getElementById('dispar-room-capacity-label').textContent = `${report.roomCount} Kamar / Hari`;
+            const printSub = document.getElementById('dispar-print-subtitle');
+            if (printSub) {
+                printSub.textContent = `Laporan Data Kunjungan Tamu & TPK Periode ${monthNames[monthIndex0]} ${year} — Dinas Pariwisata & BPS`;
+            }
+
+            // KPI Cards
+            document.getElementById('dispar-kpi-tpk').textContent = `${report.tpk.toFixed(1).replace('.', ',')}%`;
+            document.getElementById('dispar-kpi-rooms').textContent = `${report.totals.soldRooms.toLocaleString('id-ID')} / ${report.totals.availableRooms.toLocaleString('id-ID')} Malam Kamar`;
+
+            document.getElementById('dispar-kpi-arrivals').textContent = `${report.totalArrivals.toLocaleString('id-ID')} Orang`;
+            document.getElementById('dispar-kpi-arrivals-split').textContent = `Nusantara: ${report.totals.domArrivals.toLocaleString('id-ID')} • Mancanegara: ${report.totals.intlArrivals.toLocaleString('id-ID')}`;
+
+            document.getElementById('dispar-kpi-nights').textContent = `${report.totalNights.toLocaleString('id-ID')} Malam`;
+            document.getElementById('dispar-kpi-nights-split').textContent = `Nusantara: ${report.totals.domNights.toLocaleString('id-ID')} • Mancanegara: ${report.totals.intlNights.toLocaleString('id-ID')}`;
+
+            document.getElementById('dispar-kpi-alos').textContent = `${report.alos.toFixed(2).replace('.', ',')} Hari`;
+            document.getElementById('dispar-kpi-alos-split').textContent = `Dom: ${report.alosDom.toFixed(2).replace('.', ',')} • Asing: ${report.alosIntl.toFixed(2).replace('.', ',')}`;
+
+            // Render Origin Tables
+            const renderOriginRows = (bucketObj, emptyMsg) => {
+                const entries = Object.entries(bucketObj).sort((a, b) => b[1].nights - a[1].nights || b[1].arrivals - a[1].arrivals);
+                if (!entries.length) {
+                    return `<tr><td colspan="3" class="py-5 px-3 text-center text-slate-500">${emptyMsg}</td></tr>`;
+                }
+                return entries.map(([loc, stat]) => `
+                    <tr class="hover:bg-navy-900/50">
+                        <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(loc)}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-300">${stat.arrivals.toLocaleString('id-ID')}</td>
+                        <td class="py-2.5 px-3 text-right font-bold text-gold-400">${stat.nights.toLocaleString('id-ID')}</td>
+                    </tr>
+                `).join('');
+            };
+
+            document.getElementById('dispar-dom-origin-body').innerHTML = renderOriginRows(
+                report.originStats.domestic,
+                'Belum ada data tamu nusantara pada periode ini.'
+            );
+            document.getElementById('dispar-intl-origin-body').innerHTML = renderOriginRows(
+                report.originStats.international,
+                'Belum ada data tamu mancanegara pada periode ini.'
+            );
+
+            // Render Daily Table
+            const tbody = document.getElementById('dispar-daily-body');
+            tbody.innerHTML = report.daily.map(d => {
+                const dayTpk = d.availableRooms > 0 ? (d.soldRooms / d.availableRooms) * 100 : 0;
+                const dayArr = d.domArrivals + d.intlArrivals;
+                const dayNights = d.domNights + d.intlNights;
+                const dayAlos = dayArr > 0 ? (dayNights / dayArr).toFixed(2).replace('.', ',') : '-';
+                const originsText = d.origins.size ? Array.from(d.origins).map(escapeHtml).join(', ') : '-';
+
+                return `
+                    <tr class="hover:bg-navy-900/50">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-300">${d.day}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-400">${d.availableRooms}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-white">${d.soldRooms}</td>
+                        <td class="py-2.5 px-3 text-right font-bold ${dayTpk >= 60 ? 'text-emerald-400' : (dayTpk > 0 ? 'text-gold-400' : 'text-slate-500')}">${dayTpk.toFixed(1).replace('.', ',')}%</td>
+                        <td class="py-2.5 px-3 text-right text-sky-300">${d.domArrivals}</td>
+                        <td class="py-2.5 px-3 text-right text-sky-300">${d.domNights}</td>
+                        <td class="py-2.5 px-3 text-right text-amber-300">${d.intlArrivals}</td>
+                        <td class="py-2.5 px-3 text-right text-amber-300">${d.intlNights}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-white">${dayArr}</td>
+                        <td class="py-2.5 px-3 text-right font-semibold text-white">${dayNights}</td>
+                        <td class="py-2.5 px-3 text-right text-slate-300">${dayAlos}</td>
+                        <td class="py-2.5 px-3 text-slate-400 max-w-[180px] truncate" title="${originsText}">${originsText}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const t = report.totals;
+            document.getElementById('dispar-daily-foot').innerHTML = `
+                <tr>
+                    <td class="py-3 px-3 text-center text-gold-400">TOTAL</td>
+                    <td class="py-3 px-3 text-right">${t.availableRooms.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right">${t.soldRooms.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right text-gold-400">${report.tpk.toFixed(1).replace('.', ',')}%</td>
+                    <td class="py-3 px-3 text-right text-sky-300">${t.domArrivals.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right text-sky-300">${t.domNights.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right text-amber-300">${t.intlArrivals.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right text-amber-300">${t.intlNights.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right">${report.totalArrivals.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right">${report.totalNights.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-3 text-right text-gold-400">${report.alos.toFixed(2).replace('.', ',')}</td>
+                    <td class="py-3 px-3 text-center">-</td>
+                </tr>
+            `;
+        }
+
+        function exportDisparCsv() {
+            if (appState.currentUser?.role !== 'manager') return;
+            const { year, monthIndex0, ymStr } = getSelectedDisparYearMonth();
+            const report = computeDisparReport(year, monthIndex0);
+
+            const headers = [
+                'Tanggal', 'Kamar Tersedia', 'Kamar Terjual', 'TPK (%)',
+                'Tamu Domestik (Orang)', 'Malam Tamu Domestik',
+                'Tamu Mancanegara (Orang)', 'Malam Tamu Mancanegara',
+                'Total Tamu Datang', 'Total Malam Tamu', 'ALOS (Hari)', 'Asal Provinsi / Negara'
+            ];
+
+            const rows = report.daily.map(d => {
+                const dayTpk = d.availableRooms > 0 ? ((d.soldRooms / d.availableRooms) * 100).toFixed(1) : '0.0';
+                const dayArr = d.domArrivals + d.intlArrivals;
+                const dayNights = d.domNights + d.intlNights;
+                const dayAlos = dayArr > 0 ? (dayNights / dayArr).toFixed(2) : '0.00';
+                const origins = d.origins.size ? Array.from(d.origins).join(', ') : '-';
+                return [
+                    d.day, d.availableRooms, d.soldRooms, dayTpk,
+                    d.domArrivals, d.domNights, d.intlArrivals, d.intlNights,
+                    dayArr, dayNights, dayAlos, `"${origins.replace(/"/g, '""')}"`
+                ].join(';');
+            });
+
+            const t = report.totals;
+            rows.push([
+                'TOTAL', t.availableRooms, t.soldRooms, report.tpk.toFixed(1),
+                t.domArrivals, t.domNights, t.intlArrivals, t.intlNights,
+                report.totalArrivals, report.totalNights, report.alos.toFixed(2), '-'
+            ].join(';'));
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Laporan_Dispar_Grand_Mohaga_${ymStr}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`File CSV Laporan Dispar (${ymStr}) berhasil diunduh.`, 'success');
+        }
+
+        function printDisparReport() {
+            document.body.classList.remove('printing-invoice');
+            window.print();
+        }
+
+
+        // ==================== 9. PINDAH KAMAR (ROOM TRANSFER) ====================
+        function openTransferModal(guestId) {
+            const g = appState.guests.find(item => item.id === guestId);
+            if (!g || g.status !== 'Checked-In') {
+                showToast('Pindah kamar hanya tersedia untuk tamu yang sedang menginap.', 'warning');
+                return;
+            }
+
+            const availableTargets = appState.rooms.filter(r => r.status === 'Available' && r.id !== g.roomId);
+            if (!availableTargets.length) {
+                showToast('Tidak ada kamar/unit kosong yang tersedia untuk dipindahkan.', 'error');
+                return;
+            }
+
+            const fin = getGuestFinancials(g);
+            document.getElementById('tr-guest-id').value = g.id;
+            document.getElementById('tr-guest-subtitle').textContent = `Tamu: ${g.name} • Faktur: ${g.invoiceNo}`;
+            document.getElementById('tr-current-room').textContent = g.roomType === 'Aula' ? 'AULA LT. 6' : `Kamar ${g.roomNumber} (${g.roomType})`;
+            document.getElementById('tr-current-rate').textContent = `Tarif saat ini: ${formatRupiah(g.unitRate || getNightlyRateByType(g.roomType))}`;
+            document.getElementById('tr-duration-info').textContent = g.roomType === 'Aula' ? '1 Acara' : `${g.duration || 1} Malam`;
+            document.getElementById('tr-balance-info').textContent = fin.isPaidOff ? 'Status: Lunas' : `Sisa Tagihan: ${formatRupiah(fin.remainingBalance)}`;
+
+            const select = document.getElementById('tr-target-room');
+            select.innerHTML = availableTargets.map(r => {
+                const rate = getNightlyRateByType(r.type);
+                const label = r.type === 'Aula'
+                    ? `AULA LANTAI 6 — ${formatRupiah(rate)}`
+                    : `Kamar ${r.number} (Lt. ${r.floor}) — ${r.type} (${formatRupiah(rate)}/mlm)`;
+                return `<option value="${r.id}">${label}</option>`;
+            }).join('');
+
+            document.getElementById('tr-pricing-mode').value = 'diff_duration';
+            document.getElementById('tr-old-room-status').value = 'Cleaning';
+            document.getElementById('tr-manual-amount').value = '0';
+            document.getElementById('tr-reason').value = '';
+            document.getElementById('tr-collect-now').checked = true;
+
+            updateTransferPreview();
+
+            const modal = document.getElementById('transfer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTransferModal() {
+            const modal = document.getElementById('transfer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function computeTransferDiff(g, targetRoom) {
+            const mode = document.getElementById('tr-pricing-mode').value;
+            if (mode === 'free') return 0;
+            if (mode === 'manual') return parseInt(document.getElementById('tr-manual-amount').value || '0', 10) || 0;
+
+            const oldRate = g.unitRate || getNightlyRateByType(g.roomType);
+            const newRate = getNightlyRateByType(targetRoom.type);
+            const multiplier = (g.packageType === 'aula' || g.roomType === 'Aula') ? 1 : Math.max(1, parseInt(g.duration || 1, 10));
+            return (newRate - oldRate) * multiplier;
+        }
+
+        function updateTransferPreview() {
+            const guestId = document.getElementById('tr-guest-id').value;
+            const g = appState.guests.find(item => item.id === guestId);
+            const targetId = document.getElementById('tr-target-room').value;
+            const targetRoom = appState.rooms.find(r => r.id === targetId);
+            const mode = document.getElementById('tr-pricing-mode').value;
+
+            const manualWrap = document.getElementById('tr-manual-wrapper');
+            manualWrap.classList.toggle('hidden', mode !== 'manual');
+
+            if (!g || !targetRoom) return;
+            const diff = computeTransferDiff(g, targetRoom);
+            const previewEl = document.getElementById('tr-diff-preview');
+            const payRow = document.getElementById('tr-pay-now-row');
+
+            if (diff > 0) {
+                previewEl.textContent = `+ ${formatRupiah(diff)} (Tambahan Bayar)`;
+                previewEl.className = 'font-bold text-amber-300';
+                payRow.classList.remove('hidden');
+            } else if (diff < 0) {
+                previewEl.textContent = `- ${formatRupiah(Math.abs(diff))} (Penurunan Tarif)`;
+                previewEl.className = 'font-bold text-emerald-400';
+                payRow.classList.add('hidden');
+            } else {
+                previewEl.textContent = 'Rp 0 (Tidak ada selisih)';
+                previewEl.className = 'font-bold text-slate-200';
+                payRow.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('transfer-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const guestId = document.getElementById('tr-guest-id').value;
+            const g = appState.guests.find(item => item.id === guestId);
+            const targetId = document.getElementById('tr-target-room').value;
+            const targetRoom = appState.rooms.find(r => r.id === targetId);
+            const oldRoom = appState.rooms.find(r => r.id === g?.roomId);
+
+            if (!g || g.status !== 'Checked-In') {
+                showToast('Data tamu tidak valid untuk pindah kamar.', 'error');
+                return;
+            }
+            if (!targetRoom || targetRoom.status !== 'Available' || targetRoom.id === g.roomId) {
+                showToast('Kamar tujuan tidak tersedia.', 'error');
+                return;
+            }
+
+            const reason = document.getElementById('tr-reason').value.trim();
+            const oldRoomStatus = document.getElementById('tr-old-room-status').value;
+            const diff = computeTransferDiff(g, targetRoom);
+            const collectNow = diff > 0 && document.getElementById('tr-collect-now').checked;
+            const payMethod = document.getElementById('tr-pay-method').value;
+
+            const oldRoomNumber = g.roomNumber;
+            const oldRoomType = g.roomType;
+
+            if (oldRoom) {
+                oldRoom.status = oldRoomStatus;
+                oldRoom.guestId = null;
+            }
+            targetRoom.status = 'Occupied';
+            targetRoom.guestId = g.id;
+
+            g.roomId = targetRoom.id;
+            g.roomNumber = targetRoom.number;
+            g.roomType = targetRoom.type;
+            g.unitRate = getNightlyRateByType(targetRoom.type);
+            g.baseAmount = Math.max(0, (g.baseAmount || 0) + diff);
+            if (targetRoom.type === 'Aula') {
+                g.packageType = 'aula';
+                g.packageLabel = 'Aula Sekali Pakai';
+                g.checkoutTime = '22:00';
+            } else if (oldRoomType === 'Aula') {
+                g.packageType = 'permalam';
+                g.packageLabel = `Permalam (${g.duration || 1} Malam)`;
+                g.checkoutTime = '12:00';
+            }
+
+            if (collectNow) {
+                g.depositPaid = (g.depositPaid || 0) + diff;
+                appState.transactions.unshift({
+                    id: `tx-${Date.now()}`,
+                    date: getTodayStr(),
+                    type: 'income',
+                    category: 'Selisih Pindah Kamar',
+                    description: `Selisih Pindah Kamar ${oldRoomNumber} → ${targetRoom.number} - ${g.name} [${payMethod}]`,
+                    amount: diff,
+                    staffName: appState.currentUser.name
+                });
+            }
+
+            if (!Array.isArray(g.roomTransfers)) g.roomTransfers = [];
+            g.roomTransfers.push({
+                fromRoom: oldRoomNumber,
+                toRoom: targetRoom.number,
+                reason,
+                diff,
+                time: `${formatIndoDate(getTodayStr())} ${getNowTimeStr()} WIB`,
+                staff: appState.currentUser.name
+            });
+
+            saveState();
+            closeTransferModal();
+            renderDashboard();
+            renderRoomsGrid();
+            renderGuestsTable();
+            renderCheckoutActiveList();
+            renderCashierTable();
+
+            showToast(`Tamu ${g.name} berhasil dipindah dari ${oldRoomNumber} ke ${targetRoom.number}.`, 'success');
         });
 
         // ==================== JAM REAL-TIME & INISIALISASI ====================
